@@ -287,7 +287,7 @@
     var range = document.createRange();
     var n;
     while ((n = walker.nextNode())) {
-      if (!n.nodeValue.trim() || n.parentElement.closest(".xmas-corner,.xmas-garland,script,style")) continue;
+      if (!n.nodeValue.trim() || n.parentElement.closest(".xmas-corner,.xmas-garland,.xmas-badge,script,style")) continue;
       range.selectNodeContents(n);
       var rs = range.getClientRects();
       var inLogo = !!n.parentElement.closest(".hl");
@@ -297,7 +297,7 @@
     // (box() keeps a "logo" flag: balls may hang over the logo, not over anything else)
     for (var j = 0; j < els.length; j++) {
       var e = els[j];
-      if (e.closest(".xmas-corner,.xmas-garland")) continue;
+      if (e.closest(".xmas-corner,.xmas-garland,.xmas-badge")) continue;
       var tag = e.tagName;
       var boxy = tag === "IMG" || tag === "SELECT" || tag === "INPUT" || tag === "BUTTON" || tag === "TEXTAREA" || tag === "svg" || tag === "I" ||
         getComputedStyle(e).backgroundImage !== "none";
@@ -850,13 +850,37 @@
     if (mode === "gap") {
       var gap = slider.getBoundingClientRect().top - bar.getBoundingClientRect().bottom;
       badgeEl.style.setProperty("--xmas-gap", Math.round(gap) + "px");
-      if (gap < 72) mode = "inside";
+      // no room above the banner: wide bars (big phones, where the site shows two slides
+      // side by side) take the one-line version, narrow ones the banner's top edge
+      if (gap < 72) mode = bar.offsetWidth >= 600 ? "bar" : "inside";
     }
     var parent = mode === "bar" ? bar : slider;
+    // the page can still grow above the banner (images, fonts): measure again when it does
+    if (!badgeEl.xmasObserved && "ResizeObserver" in window) {
+      badgeEl.xmasObserved = true;
+      new ResizeObserver(function () { placeBadge(); }).observe(document.querySelector("header") || document.body);
+    }
     if (badgeEl.parentNode !== parent) parent.appendChild(badgeEl);
     ["hero", "bar", "gap", "inside"].forEach(function (m) {
       badgeEl.classList.toggle("xmas-badge--at-" + m, m === mode);
     });
+    badgeEl.style.right = "";
+    if (mode !== "bar") return;
+    // keep clear of what the bar holds: "МЕНЮ" on the left, the cart icon on the right (phones)
+    var br = bar.getBoundingClientRect(), mid = br.left + br.width / 2;
+    var right = 16, leftEdge = br.left;
+    contentRects(bar).forEach(function (r) {
+      if (r.left > mid) right = Math.max(right, Math.round(br.right - r.left + 16));
+      else leftEdge = Math.max(leftEdge, r.right);
+    });
+    badgeEl.style.right = right + "px";
+    if (badgeEl.getBoundingClientRect().left < leftEdge + 16) {
+      // too narrow after all: back to the banner's top edge
+      slider.appendChild(badgeEl);
+      badgeEl.style.right = "";
+      badgeEl.classList.remove("xmas-badge--at-bar");
+      badgeEl.classList.add("xmas-badge--at-inside");
+    }
   }
 
   function renderBadge() {
@@ -929,8 +953,8 @@
     // text can still move after start: web fonts, call-tracking phone numbers, lazy images
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshMasks);
     window.addEventListener("load", function () { refreshMasks(); renderGarland(); placeBadge(); });
-    setTimeout(refreshMasks, 1500);
-    setTimeout(refreshMasks, 4000);
+    setTimeout(function () { refreshMasks(); placeBadge(); }, 1500);
+    setTimeout(function () { refreshMasks(); placeBadge(); }, 4000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
