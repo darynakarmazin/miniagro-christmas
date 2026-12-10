@@ -176,8 +176,8 @@
   border: 1px solid rgba(190,150,60,.65);
   border-radius: .7em;
 }
-.xmas-badge--a .xmas-badge__title { color: #b5121f; }
-.xmas-badge--a .xmas-badge__text { color: #2f5f1d; }
+.xmas-badge--c .xmas-badge__title { color: #b5121f; }
+.xmas-badge--c .xmas-badge__text { color: #2f5f1d; }
 .xmas-badge__bow {
   position: absolute;
   top: -1.55em;
@@ -234,7 +234,7 @@
 }
 
 /* C: kraft gift tag on a string */
-.xmas-badge--c.xmas-badge--at-hero { top: 0; }
+.xmas-badge--a.xmas-badge--at-hero { top: 0; }
 .xmas-badge__string {
   position: absolute;
   left: 50%;
@@ -268,8 +268,8 @@
   border: 1.5px dashed rgba(176,50,47,.55);
   clip-path: polygon(15% 0, 85% 0, 100% 1.2em, 100% 100%, 0 100%, 0 1.2em);
 }
-.xmas-badge--c .xmas-badge__title { color: #a8141f; }
-.xmas-badge--c .xmas-badge__text { color: #2f5f1d; }
+.xmas-badge--a .xmas-badge__title { color: #a8141f; }
+.xmas-badge--a .xmas-badge__text { color: #2f5f1d; }
 
 /* tablets: one line on the right of the green "МЕНЮ" bar */
 .xmas-badge--at-bar {
@@ -308,7 +308,7 @@
   transform: translateX(-50%);
 }
 .xmas-badge--at-gap { top: calc(30px - var(--xmas-gap, 90px)); }
-.xmas-badge--at-gap.xmas-badge--c { top: calc(0px - var(--xmas-gap, 90px)); }
+.xmas-badge--at-gap.xmas-badge--a { top: calc(0px - var(--xmas-gap, 90px)); }
 .xmas-badge--at-inside { top: 10px; }
 @media (max-width: 767px) {
   .xmas-badge { font-size: 11px; }

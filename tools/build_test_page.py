@@ -80,8 +80,8 @@ def main() -> None:
             '<option value="c">C — великі кульки</option><option value="d">D — ретро кольорові</option>'
             '<option value="e">E — рисинки хвилею</option><option value="off">без гірлянди</option></select></label> '
             '<label>Плашка <select data-p="badge">'
-            '<option value="a">A — листівка</option><option value="b">B — стрічка</option>'
-            '<option value="c">C — бирка</option><option value="off">без плашки</option></select></label>'
+            '<option value="a">A — бирка</option><option value="b">B — стрічка</option>'
+            '<option value="c">C — листівка</option><option value="off">без плашки</option></select></label>'
             "</div>\n"
             "<script>(function(){var p=new URLSearchParams(location.search);"
             "document.querySelectorAll('#xmas-demo select').forEach(function(s){"

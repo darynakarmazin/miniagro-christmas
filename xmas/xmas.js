@@ -11,7 +11,7 @@
  *   ?xmas=force     show decor outside the season dates
  *   ?branch=a|b|off fir branches: a without cones, b with cones, off none
  *   ?garland=a..e|off garland style along the green menu bar
- *   ?badge=a..c     festive badge on the home-page banner (a: card, b: ribbon, c: gift tag)
+ *   ?badge=a..c     festive badge on the home-page banner (a: gift tag, b: ribbon, c: card)
  */
 (function () {
   "use strict";
@@ -25,7 +25,7 @@
     size: 1.1,
     // garland style along the green menu bar: "a" | "b" | "c" | "d" | "e" (see GARLANDS)
     garlandVariant: "a",
-    // festive badge on the home-page banner: "a" card | "b" ribbon | "c" gift tag | "" none
+    // festive badge on the home-page banner: "a" gift tag | "b" ribbon | "c" card | "" none
     badgeVariant: "a",
     badgeTitle: "З Новим роком",
     badgeText: "та Різдвом Христовим!",
@@ -822,7 +822,7 @@
     var words =
       '<span class="xmas-badge__title">' + CONFIG.badgeTitle + "</span>" +
       '<span class="xmas-badge__text">' + CONFIG.badgeText + "</span>";
-    if (kind === "a") {
+    if (kind === "c") {
       el.innerHTML = '<div class="xmas-badge__card">' + BOW_SVG + words + year + "</div>";
     } else if (kind === "b") {
       el.innerHTML =
