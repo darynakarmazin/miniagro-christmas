@@ -1,0 +1,54 @@
+/*
+ * miniagro.ua — New Year decor.
+ * Decor only: nothing here changes the site's layout; every element ignores clicks.
+ * Sizes and positions of the branches and balls are set by xmas.js per screen width.
+ */
+
+/* ---------- header corners: fir branches with glass balls ---------- */
+
+.xmas-corner {
+  position: absolute;
+  top: 0;
+  width: 500px;
+  height: 170px;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* balls are drawn above the logo (its block has z-index: 2 in the theme) */
+.xmas-corner--balls { z-index: 3; }
+.xmas-corner--right { right: 0; }
+.xmas-corner--left  { left: 0; }
+.xmas-corner__in { position: absolute; inset: 0; }
+.xmas-corner--left .xmas-corner__in { transform: scaleX(-1); }
+
+/* The branch art enters at its top-right corner; xmas.js sets width, offsets and tilt. */
+.xmas-branch {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  transform-origin: 100% 0;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .14));
+}
+
+/* thread and ball are separate boxes of the same size; identical animation keeps them together */
+.xmas-swing {
+  position: absolute;
+  display: block;
+  line-height: 0;
+  transform-origin: 50% 0;
+  animation: xmas-swing var(--swing-dur, 4.5s) ease-in-out var(--swing-delay, 0s) infinite alternate;
+}
+.xmas-ball { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .2)); }
+
+@keyframes xmas-swing {
+  from { transform: rotate(-5deg); }
+  to   { transform: rotate(5deg); }
+}
+
+/* ---------- accessibility ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-swing { animation: none; }
+}

@@ -59,10 +59,14 @@ def main() -> None:
     )
     html = html.replace("</head>", fonts + "</head>", 1)
     if with_decor:
-        css = '<link rel="stylesheet" href="xmas/xmas.css">\n' if os.path.exists(os.path.join(ROOT, "xmas", "xmas.css")) else ""
-        js = '<script src="xmas/xmas.js" defer></script>\n' if os.path.exists(os.path.join(ROOT, "xmas", "xmas.js")) else ""
-        html = html.replace("</head>", css + "</head>", 1) if "</head>" in html else css + html
-        html = html.replace("</body>", js + "</body>", 1) if "</body>" in html else html + js
+        # The page has <base href="https://miniagro.ua/">, so a plain relative "xmas/..." would
+        # point at the live site. Build the URLs from this page's own location instead.
+        loader = (
+            "<script>(function(){var b=location.href.replace(/[^/]*([?#].*)?$/,'')+'xmas/',v='?v='+Date.now();"
+            "var l=document.createElement('link');l.rel='stylesheet';l.href=b+'xmas.css'+v;document.head.appendChild(l);"
+            "var s=document.createElement('script');s.src=b+'xmas.js'+v;document.head.appendChild(s);})();</script>\n"
+        )
+        html = html.replace("</head>", loader + "</head>", 1)
         out = "index.html"
     else:
         out = "original.html"

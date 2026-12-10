@@ -1,6 +1,6 @@
 """Minify the Openclipart fir-branch SVG: drop metadata/editor namespaces, round coordinates.
 
-Usage: python3 -I tools/optimize_svg.py source/fir-branch-openclipart-173819.svg xmas/img/fir-branch.svg
+Usage: python3 -I tools/optimize_svg.py source/fir-branch-openclipart-173819.svg xmas/img/fir-branch.svg [--no-cones]
 """
 import re
 import sys
@@ -15,9 +15,10 @@ NUM = re.compile(r"-?(?:\d+\.\d*|\.\d+|\d+)(?:e-?\d+)?")
 def round_num(m: re.Match) -> str:
     v = round(float(m.group(0)), 1)
     s = f"{v:.1f}".rstrip("0").rstrip(".")
-    if s in ("-0", ""):
-        s = "0"
-    return s
+    # keep the sign of "-0": in path data the minus also separates numbers
+    if m.group(0).startswith("-") and not s.startswith("-"):
+        s = "-" + s
+    return s or "0"
 
 
 def compact_path(d: str) -> str:
@@ -37,9 +38,14 @@ def main(src: str, dst: str) -> None:
         if attr not in keep:
             del root.attrib[attr]
 
+    drop_cones = "--no-cones" in sys.argv
+
     def walk(el):
         for child in list(el):
             tag = child.tag.split("}")[-1]
+            if drop_cones and child.attrib.get("id") == "cones":
+                el.remove(child)
+                continue
             if not child.tag.startswith("{" + SVG_NS) or tag in ("metadata", "title", "desc"):
                 el.remove(child)
                 continue
