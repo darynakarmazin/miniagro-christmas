@@ -1,6 +1,6 @@
 /*!
  * miniagro.ua — New Year decor: fir branches with glass balls in the header corners
- * and a twinkling garland along the green menu bar.
+ * a twinkling garland along the green menu bar and light snowfall over the home-page banner.
  * Plain JS, no dependencies (the site loads two jQuery versions; we don't rely on either).
  * Decor only: it never changes the site's layout and never takes clicks (pointer-events: none).
  * Where a branch passes over header text, icons or fields, that part is made translucent
@@ -556,6 +556,204 @@
     }
   }
 
+  /* ---------- snowfall over the hero banner ---------- */
+
+  /*
+   * One fixed <canvas> over the whole window, under the site header. Three depth layers (far / mid / near),
+   * soft flakes plus a few real six-armed crystals that slowly turn, gentle gusts of wind.
+   * Sprites are drawn once and then only copied, so a frame is cheap. Phones get fewer
+   * flakes and 30 fps. Stops while the tab is hidden. Clicks pass through (pointer-events: none).
+   */
+  var SNOW = {
+    density: 1 / 7000, // flakes per px² of window (phones: ×0.85)
+    layers: [
+      // share of flakes, size range px, fall speed px/s, opacity, sway px
+      { share: 0.48, size: [4, 6], speed: [18, 30], alpha: [0.7, 0.9], sway: [6, 14] },
+      { share: 0.4, size: [7, 11], speed: [34, 56], alpha: [0.92, 1], sway: [10, 24] },
+      { share: 0.12, size: [16, 28], speed: [62, 95], alpha: [0.4, 0.6], sway: [18, 36], soft: true },
+    ],
+    crystalShare: 0.18, // part of mid/near flakes drawn as six-armed crystals
+  };
+
+  function makeSprite(size, kind) {
+    var c = document.createElement("canvas");
+    var s = Math.ceil(size);
+    c.width = c.height = s;
+    var g = c.getContext("2d"), r = s / 2;
+    if (kind === "crystal") {
+      g.translate(r, r);
+      g.strokeStyle = "rgba(255,255,255,0.95)";
+      g.lineCap = "round";
+      // icy-blue glow so white crystals read on white page areas too
+      g.shadowColor = "rgba(70,110,160,0.75)";
+      g.shadowBlur = Math.max(2, s * 0.08);
+      g.lineWidth = Math.max(1, s * 0.055);
+      for (var i = 0; i < 6; i++) {
+        g.save();
+        g.rotate((i * Math.PI) / 3);
+        g.beginPath();
+        g.moveTo(0, 0); g.lineTo(0, -r * 0.86);
+        // two pairs of side branches
+        g.moveTo(0, -r * 0.38); g.lineTo(-r * 0.2, -r * 0.55);
+        g.moveTo(0, -r * 0.38); g.lineTo(r * 0.2, -r * 0.55);
+        g.moveTo(0, -r * 0.6); g.lineTo(-r * 0.13, -r * 0.72);
+        g.moveTo(0, -r * 0.6); g.lineTo(r * 0.13, -r * 0.72);
+        g.stroke();
+        g.restore();
+      }
+      g.beginPath();
+      g.fillStyle = "#fff";
+      g.arc(0, 0, s * 0.06, 0, Math.PI * 2);
+      g.fill();
+      return c;
+    }
+    if (kind === "flake") {
+      // soft shadow slightly below (reads on a bright sky), then a bright core with a soft edge
+      var sh = g.createRadialGradient(r, r * 1.08, 0, r, r * 1.08, r);
+      sh.addColorStop(0, "rgba(60,95,140,0.5)");
+      sh.addColorStop(0.7, "rgba(60,95,140,0.3)");
+      sh.addColorStop(1, "rgba(60,95,140,0)");
+      g.fillStyle = sh;
+      g.fillRect(0, 0, s, s);
+      var core = g.createRadialGradient(r * 0.92, r * 0.9, 0, r, r, r * 0.9);
+      // filled, faintly icy body (no white "hole" that vanishes on white page areas)
+      core.addColorStop(0, "rgba(255,255,255,1)");
+      core.addColorStop(0.3, "rgba(240,246,253,1)");
+      core.addColorStop(0.7, "rgba(214,228,246,0.97)");
+      core.addColorStop(1, "rgba(196,214,240,0)");
+      g.fillStyle = core;
+      g.fillRect(0, 0, s, s);
+      return c;
+    }
+    var grad = g.createRadialGradient(r, r, 0, r, r, r);
+    if (kind === "bokeh") {
+      grad.addColorStop(0, "rgba(236,243,252,0.85)");
+      grad.addColorStop(0.45, "rgba(214,228,246,0.6)");
+      grad.addColorStop(0.75, "rgba(180,202,232,0.25)");
+      grad.addColorStop(1, "rgba(180,202,232,0)");
+    } else {
+      // crisp white core, soft edge, faint cool halo so flakes read on a bright sky
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.42, "rgba(255,255,255,0.97)");
+      grad.addColorStop(0.62, "rgba(232,240,250,0.7)");
+      grad.addColorStop(0.8, "rgba(70,100,140,0.22)");
+      grad.addColorStop(1, "rgba(70,100,140,0)");
+    }
+    g.fillStyle = grad;
+    g.fillRect(0, 0, s, s);
+    return c;
+  }
+
+  function startSnow() {
+    if (!document.body || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+
+    var phone = window.matchMedia && matchMedia("(max-width: 767px)").matches;
+    var dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2);
+    var canvas = document.createElement("canvas");
+    canvas.className = "xmas-snow";
+    canvas.setAttribute("aria-hidden", "true");
+    // fixed to the window: works whatever scrolls the page (the site renders in quirks mode,
+    // where <body> is the scroller, not the window)
+    document.body.appendChild(canvas);
+    var ctx = canvas.getContext("2d");
+    var rand = rng(1225);
+    var W = 0, H = 0, flakes = [], sprites = {};
+
+    function sprite(kind, size) {
+      // sprites are rendered at 2x the device pixels of the largest use, cached per kind/size step
+      var key = kind + Math.round(size);
+      if (!sprites[key]) sprites[key] = makeSprite(Math.round(size) * dpr * 2, kind);
+      return sprites[key];
+    }
+
+    function newFlake(layer, anywhere) {
+      var L = SNOW.layers[layer];
+      var size = L.size[0] + rand() * (L.size[1] - L.size[0]);
+      var crystal = layer > 0 && rand() < SNOW.crystalShare;
+      if (crystal) size *= 2.2; // crystals need room for their arms
+      var kind = L.soft && !crystal ? "bokeh" : crystal ? "crystal" : "flake";
+      return {
+        layer: layer, size: size, img: sprite(kind, size),
+        x: rand() * W, y: anywhere ? rand() * H : -size - rand() * 40,
+        vy: L.speed[0] + rand() * (L.speed[1] - L.speed[0]),
+        a: L.alpha[0] + rand() * (L.alpha[1] - L.alpha[0]),
+        sway: L.sway[0] + rand() * (L.sway[1] - L.sway[0]),
+        freq: 0.25 + rand() * 0.55, phase: rand() * Math.PI * 2,
+        rot: rand() * Math.PI, spin: crystal ? (rand() - 0.5) * 0.6 : 0,
+        crystal: crystal,
+      };
+    }
+
+    function layout() {
+      var w = window.innerWidth, h = window.innerHeight;
+      if (w === W && h === H) return;
+      W = w; H = h;
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      var count = Math.round(W * H * SNOW.density * (phone ? 0.85 : 1));
+      flakes = [];
+      for (var l = 0; l < SNOW.layers.length; l++) {
+        var n = Math.round(count * SNOW.layers[l].share);
+        for (var i = 0; i < n; i++) flakes.push(newFlake(l, true));
+      }
+      // far layer first, near layer last (drawn on top)
+      flakes.sort(function (p, q) { return p.layer - q.layer; });
+    }
+
+    var last = 0, t = 0, raf = 0;
+    var minStep = phone ? 1000 / 30 : 0;
+
+    function frame(now) {
+      raf = 0;
+      if (document.hidden) return;
+      raf = requestAnimationFrame(frame);
+      if (last && now - last < minStep) return;
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+      last = now;
+      t += dt;
+      // wind: slow gusts left and right
+      var wind = 10 * Math.sin(t * 0.13) + 6 * Math.sin(t * 0.31 + 1.7);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        var depth = 0.45 + f.layer * 0.35; // nearer flakes feel the wind more
+        f.y += f.vy * dt;
+        f.x += wind * depth * dt;
+        f.rot += f.spin * dt;
+        if (f.y - f.size > H) { flakes[i] = f = newFlake(f.layer, false); }
+        if (f.x < -40) f.x += W + 80; else if (f.x > W + 40) f.x -= W + 80;
+        var x = f.x + Math.sin(t * f.freq * 2 * Math.PI * 0.5 + f.phase) * f.sway;
+        ctx.globalAlpha = f.a;
+        if (f.crystal) {
+          ctx.save();
+          ctx.translate(x, f.y);
+          ctx.rotate(f.rot);
+          ctx.drawImage(f.img, -f.size / 2, -f.size / 2, f.size, f.size);
+          ctx.restore();
+        } else {
+          ctx.drawImage(f.img, x - f.size / 2, f.y - f.size / 2, f.size, f.size);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function run() {
+      if (!raf && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); }
+    }
+
+    layout();
+    run();
+    document.addEventListener("visibilitychange", run);
+    var lt;
+    function relayout() { clearTimeout(lt); lt = setTimeout(layout, 120); }
+    window.addEventListener("resize", relayout);
+    // expose a tiny hook for automated checks
+    window.__xmasSnow = { canvas: canvas, count: function () { return flakes.length; } };
+  }
+
   /* ---------- mounting ---------- */
 
   var current = null; // { layout, all, masked, entries, host }
@@ -599,6 +797,7 @@
     document.documentElement.classList.add("xmas-on");
     render();
     renderGarland();
+    startSnow();
     var t;
     window.addEventListener("resize", function () {
       clearTimeout(t);

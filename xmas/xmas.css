@@ -101,6 +101,19 @@
 .xmas-paused .xmas-bulb__glow,
 .xmas-paused .xmas-bulb__on { animation-play-state: paused; }
 
+/* ---------- snowfall over the home-page banner ---------- */
+
+.xmas-snow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40; /* over the page content, under the fixed header (z-index 50) and site pop-ups */
+  pointer-events: none;
+  /* flakes melt away near the bottom edge of the window */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 88%, transparent 100%);
+}
+
 /* ---------- accessibility ---------- */
 
 @media (prefers-reduced-motion: reduce) {
