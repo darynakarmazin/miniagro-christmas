@@ -10,6 +10,7 @@
  *   ?xmas=off       disable decor
  *   ?xmas=force     show decor outside the season dates
  *   ?garland=a..e   garland style along the green menu bar
+ *   ?badge=a..c     festive badge on the home-page banner (a: card, b: ribbon, c: gift tag)
  */
 (function () {
   "use strict";
@@ -23,6 +24,10 @@
     size: 1.1,
     // garland style along the green menu bar: "a" | "b" | "c" | "d" | "e" (see GARLANDS)
     garlandVariant: "a",
+    // festive badge on the home-page banner: "a" card | "b" ribbon | "c" gift tag | "" none
+    badgeVariant: "a",
+    badgeTitle: "З Новим роком",
+    badgeText: "та Різдвом Христовим!",
   };
 
   // Folder of this script, so images resolve both on the test page and in the OpenCart theme.
@@ -530,7 +535,26 @@
     var hr = host.getBoundingClientRect(), br = bar.getBoundingClientRect();
     garland.el.style.left = Math.round(br.left - hr.left) + "px";
     garland.el.style.top = Math.round((conf.anchor === "top" ? br.top : br.bottom) - hr.top) + "px";
+    // phones and tablets: lift it over the banner that starts right under the bar there
+    garland.el.classList.toggle("xmas-garland--over", bar.id === "mb_btn");
     keepMenuTextClear(garland.el);
+    watchMobileMenu();
+  }
+
+  // Phones/tablets: the "МЕНЮ" list opens right under the bar - hide the garland meanwhile.
+  var menuWatched = false;
+  function watchMobileMenu() {
+    var menu = document.querySelector("header #menu");
+    if (menuWatched || !menu || !("MutationObserver" in window)) return;
+    menuWatched = true;
+    function sync() {
+      if (!garland) return;
+      var mb = document.getElementById("mb_btn");
+      var open = !!mb && mb.offsetHeight > 0 && menu.offsetHeight > 0;
+      garland.el.classList.toggle("xmas-garland--hidden", open);
+    }
+    new MutationObserver(sync).observe(menu, { attributes: true, attributeFilter: ["style", "class"] });
+    document.addEventListener("click", function () { setTimeout(sync, 50); setTimeout(sync, 600); });
   }
 
   // A bulb must not cover menu text: turn it upwards, or hide it if that doesn't help.
@@ -754,6 +778,102 @@
     window.__xmasSnow = { canvas: canvas, count: function () { return flakes.length; } };
   }
 
+
+  /* ---------- festive badge on the banner ---------- */
+
+  /*
+   * One small overlay inside #home-slider (not inside the Owl slides, so the carousel never
+   * copies or moves it). Desktop: in the top-right sky, free on every slide. Tablets: compact,
+   * in the corner. Phones: in the empty strip above the banner. Clicks pass through.
+   */
+  var BOW_SVG =
+    '<svg class="xmas-badge__bow" viewBox="0 0 64 48" aria-hidden="true">' +
+    '<defs><linearGradient id="xbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8323f"/>' +
+    '<stop offset="1" stop-color="#9c0f1c"/></linearGradient></defs>' +
+    '<path d="M30 22 L18 46 L24 44 L27 48 L33 24Z M34 22 L46 46 L40 44 L37 48 L31 24Z" fill="#a8101d"/>' +
+    '<path d="M31 21 C22 4 4 2 6 14 C8 24 22 25 31 23Z M33 21 C42 4 60 2 58 14 C56 24 42 25 33 23Z" fill="url(#xbw)"/>' +
+    '<path d="M29 20 C22 10 12 8 11 13 M35 20 C42 10 52 8 53 13" stroke="#ff8a8f" stroke-width="1.4" fill="none" opacity=".7"/>' +
+    '<rect x="27" y="17" width="10" height="10" rx="3.5" fill="#c41626"/>' +
+    '<rect x="29" y="18.5" width="4" height="3" rx="1.5" fill="#ff9aa0" opacity=".6"/></svg>';
+
+  function newYear() {
+    var d = new Date();
+    return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear();
+  }
+
+  function loadScriptFont(text) {
+    // handwritten Cyrillic font (Marck Script, SIL OFL), only the glyphs we use: a few KB
+    if (document.getElementById("xmas-font")) return;
+    var l = document.createElement("link");
+    l.id = "xmas-font";
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Marck+Script&display=swap&text=" +
+      encodeURIComponent(text);
+    document.head.appendChild(l);
+  }
+
+  function buildBadge(kind) {
+    var el = document.createElement("div");
+    el.className = "xmas-badge xmas-badge--" + kind;
+    el.setAttribute("aria-hidden", "true"); // decoration; the greeting is not page content
+    var year = '<span class="xmas-badge__year"><i>✦</i> ' + newYear() + ' <i>✦</i></span>';
+    var words =
+      '<span class="xmas-badge__title">' + CONFIG.badgeTitle + "</span>" +
+      '<span class="xmas-badge__text">' + CONFIG.badgeText + "</span>";
+    if (kind === "a") {
+      el.innerHTML = '<div class="xmas-badge__card">' + BOW_SVG + words + year + "</div>";
+    } else if (kind === "b") {
+      el.innerHTML =
+        '<div class="xmas-badge__ribbon"><img class="xmas-badge__sprig" src="' + BASE + BRANCH.src + '" alt="">' +
+        '<span class="xmas-badge__ball"></span>' + words + year + "</div>";
+    } else {
+      el.innerHTML =
+        '<span class="xmas-badge__string"></span>' +
+        '<div class="xmas-badge__swing"><div class="xmas-badge__tag">' + words + year + "</div></div>";
+    }
+    return el;
+  }
+
+  var badgeEl = null;
+
+  function placeBadge() {
+    if (!badgeEl) return;
+    var slider = document.getElementById("home-slider");
+    var bar = greenBar();
+    // desktop: in the banner's top-right sky; tablets (the site shows several narrow slides
+    // there): one line on the empty right side of the green "МЕНЮ" bar; phones: in the empty
+    // strip between the menu garland and the banner (or the banner's top edge if it's too low)
+    var mode = "hero";
+    if (bar && bar.id === "mb_btn") mode = matchMedia("(max-width: 767px)").matches ? "gap" : "bar";
+    if (mode === "gap") {
+      var gap = slider.getBoundingClientRect().top - bar.getBoundingClientRect().bottom;
+      badgeEl.style.setProperty("--xmas-gap", Math.round(gap) + "px");
+      if (gap < 72) mode = "inside";
+    }
+    var parent = mode === "bar" ? bar : slider;
+    if (badgeEl.parentNode !== parent) parent.appendChild(badgeEl);
+    ["hero", "bar", "gap", "inside"].forEach(function (m) {
+      badgeEl.classList.toggle("xmas-badge--at-" + m, m === mode);
+    });
+  }
+
+  function renderBadge() {
+    var slider = document.getElementById("home-slider");
+    var kind = params.get("badge") || CONFIG.badgeVariant;
+    if (!slider || !/^[abc]$/.test(kind)) return;
+    loadScriptFont(CONFIG.badgeTitle + CONFIG.badgeText + "0123456789");
+    badgeEl = buildBadge(kind);
+    // wait for Owl Carousel to build the slider: at start-up it turns every child into a slide
+    var tries = 0;
+    (function attach() {
+      if (!slider.querySelector(".owl-wrapper-outer, .owl-stage-outer") && tries++ < 40) {
+        setTimeout(attach, 250);
+        return;
+      }
+      placeBadge();
+    })();
+  }
+
   /* ---------- mounting ---------- */
 
   var current = null; // { layout, all, masked, entries, host }
@@ -798,14 +918,15 @@
     render();
     renderGarland();
     startSnow();
+    renderBadge();
     var t;
     window.addEventListener("resize", function () {
       clearTimeout(t);
-      t = setTimeout(function () { render(); renderGarland(); }, 150);
+      t = setTimeout(function () { render(); renderGarland(); placeBadge(); }, 150);
     });
     // text can still move after start: web fonts, call-tracking phone numbers, lazy images
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshMasks);
-    window.addEventListener("load", function () { refreshMasks(); renderGarland(); });
+    window.addEventListener("load", function () { refreshMasks(); renderGarland(); placeBadge(); });
     setTimeout(refreshMasks, 1500);
     setTimeout(refreshMasks, 4000);
   }
