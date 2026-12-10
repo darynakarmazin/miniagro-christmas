@@ -51,6 +51,8 @@ def main() -> None:
     # TEST-ONLY: the live site's web fonts are blocked cross-origin (no CORS headers),
     # so load the same fonts from public CDNs to keep the header layout identical.
     fonts = (
+        "<!-- test-only: keep this copy out of search engines (duplicate of miniagro.ua) -->\n"
+        '<meta name="robots" content="noindex, nofollow">\n'
         "<!-- test-only fonts (not for production) -->\n"
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300..800&display=swap">\n'
         '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">\n'
