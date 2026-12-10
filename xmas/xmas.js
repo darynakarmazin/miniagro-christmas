@@ -1,5 +1,6 @@
 /*!
- * miniagro.ua — New Year decor: fir branches with glass balls in the header corners.
+ * miniagro.ua — New Year decor: fir branches with glass balls in the header corners
+ * and a twinkling garland along the green menu bar.
  * Plain JS, no dependencies (the site loads two jQuery versions; we don't rely on either).
  * Decor only: it never changes the site's layout and never takes clicks (pointer-events: none).
  * Where a branch passes over header text, icons or fields, that part is made translucent
@@ -8,6 +9,7 @@
  * URL switches for testing:
  *   ?xmas=off       disable decor
  *   ?xmas=force     show decor outside the season dates
+ *   ?garland=a..e   garland style along the green menu bar
  */
 (function () {
   "use strict";
@@ -19,6 +21,8 @@
     overlapOpacity: 0.28,
     // overall size of branches and balls (1 = layout values below)
     size: 1.1,
+    // garland style along the green menu bar: "a" | "b" | "c" | "d" | "e" (see GARLANDS)
+    garlandVariant: "a",
   };
 
   // Folder of this script, so images resolve both on the test page and in the OpenCart theme.
@@ -277,7 +281,7 @@
     var range = document.createRange();
     var n;
     while ((n = walker.nextNode())) {
-      if (!n.nodeValue.trim() || n.parentElement.closest(".xmas-corner,script,style")) continue;
+      if (!n.nodeValue.trim() || n.parentElement.closest(".xmas-corner,.xmas-garland,script,style")) continue;
       range.selectNodeContents(n);
       var rs = range.getClientRects();
       var inLogo = !!n.parentElement.closest(".hl");
@@ -287,7 +291,7 @@
     // (box() keeps a "logo" flag: balls may hang over the logo, not over anything else)
     for (var j = 0; j < els.length; j++) {
       var e = els[j];
-      if (e.closest(".xmas-corner")) continue;
+      if (e.closest(".xmas-corner,.xmas-garland")) continue;
       var tag = e.tagName;
       var boxy = tag === "IMG" || tag === "SELECT" || tag === "INPUT" || tag === "BUTTON" || tag === "TEXTAREA" || tag === "svg" || tag === "I" ||
         getComputedStyle(e).backgroundImage !== "none";
@@ -337,6 +341,221 @@
     corner.style.webkitMaskRepeat = corner.style.maskRepeat = "no-repeat";
   }
 
+  /* ---------- garland along the green menu bar ---------- */
+
+  /*
+   * The wire hangs in swags along the bottom edge of the green bar; bulbs hang from it.
+   * Only the glow of each bulb is animated (opacity → runs on the GPU), the wire is one static SVG.
+   * span = distance between wire anchor points, sag = how low the wire dips, perSpan = bulbs per swag.
+   */
+  var GARLANDS = {
+    // A — dense warm mini globes under the bar (idea from the reference mock-up)
+    a: {
+      span: 76, sag: 6, perSpan: 2, wire: "#4a4236", wireW: 1.1, bulb: "mini", dim: 0.78,
+      colors: ["#ffd25e"],
+      glow: 30, dur: [1, 2.4],
+    },
+    // B — warm micro LEDs on a thin copper wire
+    b: {
+      span: 96, sag: 5, perSpan: 4, wire: "#9a6a33", wireW: 1, bulb: "led", dim: 0.78,
+      colors: ["#fff1c1"],
+      glow: 24, dur: [1, 2.6],
+    },
+    // C — festoon globe bulbs with filaments on a dark cable
+    c: {
+      span: 150, sag: 13, perSpan: 2, wire: "#1d1d1d", wireW: 2, bulb: "globe", dim: 0.78,
+      colors: ["#ffc35a"],
+      glow: 56, dur: [1.8, 3.2],
+    },
+    // D — retro coloured C7-style bulbs on a dark-green wire
+    d: {
+      span: 116, sag: 8, perSpan: 2, wire: "#1c3f1f", wireW: 1.6, bulb: "c7",
+      colors: ["#ff4b4b", "#ffb21e", "#2fd67b", "#3e9bff", "#ff5cc8", "#ff7a2e"],
+      glow: 44, dur: [1.2, 2.6],
+    },
+    // E — warm "rice" lights on a wire weaving along the top edge of the bar,
+    //     pointing up and down (idea from the reference mock-up)
+    e: {
+      anchor: "top", wave: true,
+      span: 110, sag: 4.5, perSpan: 2, wire: "#17361a", wireW: 1.3, bulb: "rice", dim: 0.78,
+      colors: ["#ffe08a"],
+      glow: 28, dur: [1, 2.2],
+    },
+  };
+
+  // small seeded random, so the garland looks the same on every visit
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Darken a #rrggbb colour by factor k (0..1) — used for the "switched off" glass.
+  function shade(hex, k) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k);
+    return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+  }
+
+  // dim = brightness (0..1) of the bulb when it is "off": darker glass, no white hot-spot
+  function bulbSVG(kind, color, id, dim) {
+    if (dim) {
+      var svg = bulbSVG(kind, shade(color, dim), id, false);
+      return svg.replace(/stop-color="#(fff[0-9a-f]*|ffffff|fff)"/gi, 'stop-color="' + shade(color, Math.min(1, dim + 0.15)) + '"')
+        .replace(/fill="#fff"( opacity="[^"]*")?/g, 'fill="#fff" opacity=".25"')
+        .replace("<svg ", '<svg class="xmas-bulb__off" ');
+    }
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" ';
+    if (kind === "c7") {
+      return s + 'width="15" height="27" viewBox="0 0 12 22">' +
+        '<defs><radialGradient id="' + id + '" cx="40%" cy="45%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/>' +
+        '<stop offset=".35" stop-color="' + color + '"/><stop offset="1" stop-color="' + color + '" stop-opacity=".85"/></radialGradient></defs>' +
+        '<rect x="3" y="0" width="6" height="6" rx="1" fill="#1c3f1f"/><rect x="3" y="1.6" width="6" height=".8" fill="#2f6231"/><rect x="3" y="3.4" width="6" height=".8" fill="#2f6231"/>' +
+        '<path d="M6 5.6C9.8 7 11 11 10.2 14.6 9.4 18.4 7.4 21.2 6 21.6 4.6 21.2 2.6 18.4 1.8 14.6 1 11 2.2 7 6 5.6Z" fill="url(#' + id + ')"/>' +
+        '<path d="M4.2 9.5C3.6 11 3.5 13 4 14.6" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".7" fill="none"/></svg>';
+    }
+    if (kind === "mini") {
+      return s + 'width="10" height="15" viewBox="0 0 10 15">' +
+        '<defs><radialGradient id="' + id + '" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#fffdf2"/>' +
+        '<stop offset=".5" stop-color="' + color + '"/><stop offset="1" stop-color="#e09a1c"/></radialGradient></defs>' +
+        '<rect x="3.4" y="0" width="3.2" height="4" rx=".8" fill="#3b352c"/>' +
+        '<circle cx="5" cy="9.6" r="4.6" fill="url(#' + id + ')"/><ellipse cx="3.6" cy="8.2" rx="1.1" ry="1.5" fill="#fff" opacity=".8"/></svg>';
+    }
+    if (kind === "rice") {
+      return s + 'width="7" height="15" viewBox="0 0 7 15">' +
+        '<defs><radialGradient id="' + id + '" cx="45%" cy="45%" r="60%"><stop offset="0" stop-color="#fffef5"/>' +
+        '<stop offset=".55" stop-color="' + color + '"/><stop offset="1" stop-color="#f2b134"/></radialGradient></defs>' +
+        '<rect x="2.3" y="0" width="2.4" height="4" rx=".7" fill="#17361a"/>' +
+        '<ellipse cx="3.5" cy="9.2" rx="2.9" ry="5.2" fill="url(#' + id + ')"/><ellipse cx="2.6" cy="7.6" rx=".7" ry="1.6" fill="#fff" opacity=".85"/></svg>';
+    }
+    if (kind === "led") {
+      return s + 'width="8" height="12" viewBox="0 0 6 9">' +
+        '<rect x="2" y="0" width="2" height="3" rx=".6" fill="#7a5226"/>' +
+        '<ellipse cx="3" cy="5.6" rx="2.4" ry="3" fill="' + color + '"/><ellipse cx="2.3" cy="4.7" rx=".8" ry="1" fill="#fff"/></svg>';
+    }
+    // globe
+    return s + 'width="19" height="28" viewBox="0 0 16 24">' +
+      '<defs><radialGradient id="' + id + '" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#fff8e1" stop-opacity=".95"/>' +
+      '<stop offset=".6" stop-color="' + color + '" stop-opacity=".8"/><stop offset="1" stop-color="#c98a2b" stop-opacity=".7"/></radialGradient></defs>' +
+      '<rect x="5" y="0" width="6" height="6.5" rx="1.2" fill="#222"/><rect x="5" y="2.2" width="6" height=".9" fill="#3a3a3a"/>' +
+      '<circle cx="8" cy="14.5" r="7.5" fill="url(#' + id + ')" stroke="#e8c98a" stroke-opacity=".5" stroke-width=".6"/>' +
+      '<path d="M6.4 8 6.4 12.6 7.2 13.6 8 12.6 8.8 13.6 9.6 12.6 9.6 8" stroke="#ff9a1f" stroke-width=".9" fill="none" stroke-linejoin="round"/>' +
+      '<ellipse cx="5.4" cy="11.6" rx="1.3" ry="2.2" fill="#fff" opacity=".55" transform="rotate(25 5.4 11.6)"/></svg>';
+  }
+
+  var garland = null; // { el, width, host }
+
+  function greenBar() {
+    var menu = document.querySelector("header #menu.hb");
+    if (menu && menu.offsetHeight > 0) return menu;
+    var mb = document.getElementById("mb_btn");
+    if (mb && mb.offsetHeight > 0) return mb;
+    return null;
+  }
+
+  function buildGarland(conf, width) {
+    var el = document.createElement("div");
+    el.className = "xmas-garland xmas-garland--" + conf.bulb;
+    el.setAttribute("aria-hidden", "true");
+    var rand = rng(20261224);
+    // swags: every segment dips down; wave: segments alternate down / up
+    var seg = conf.wave ? conf.span / 2 : conf.span;
+    var n = Math.max(2, Math.round(width / seg));
+    seg = width / n;
+    var path = "M0 0";
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < n; i++) {
+      var dir = conf.wave && i % 2 ? -1 : 1;
+      var depth = conf.sag * 2 * dir;
+      var x0 = i * seg, xm = x0 + seg / 2, x1 = x0 + seg;
+      path += " Q" + xm.toFixed(1) + " " + depth + " " + x1.toFixed(1) + " 0";
+      var per = conf.wave ? Math.max(1, Math.round(conf.perSpan / 2)) : conf.perSpan;
+      for (var k = 0; k < per; k++) {
+        var t = (k + 0.5) / per + (rand() - 0.5) * 0.08;
+        var x = x0 + seg * t;
+        var y = 2 * t * (1 - t) * depth;
+        var tilt = (Math.atan((2 * depth * (1 - 2 * t)) / seg) * 180) / Math.PI;
+        // on a wave, bulbs on the upper arcs point up
+        var turn = dir < 0 ? 180 : 0;
+        var color = conf.colors[(i * per + k) % conf.colors.length];
+        var b = document.createElement("span");
+        b.className = "xmas-bulb";
+        b.style.left = x.toFixed(1) + "px";
+        b.style.top = (y - dir).toFixed(1) + "px";
+        b.dataset.tilt = (tilt * 0.6 + (rand() - 0.5) * (conf.wave ? 40 : 14)).toFixed(1);
+        b.dataset.turn = turn;
+        b.style.setProperty("--tilt", +b.dataset.turn + +b.dataset.tilt + "deg");
+        b.style.setProperty("--glow", color);
+        b.style.setProperty("--glow-size", conf.glow + "px");
+        b.style.setProperty("--tw-dur", (conf.dur[0] + rand() * (conf.dur[1] - conf.dur[0])).toFixed(2) + "s");
+        b.style.setProperty("--tw-delay", (-rand() * conf.dur[1]).toFixed(2) + "s");
+        b.innerHTML = '<span class="xmas-bulb__glow"></span>' +
+          bulbSVG(conf.bulb, color, "xmasd" + ++uid, conf.dim || 0.55) +
+          bulbSVG(conf.bulb, color, "xmasb" + ++uid, false).replace("<svg ", '<svg class="xmas-bulb__on" ');
+        frag.appendChild(b);
+      }
+    }
+    var svg =
+      '<svg class="xmas-garland__wire" xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + (conf.sag * 4 + 4) +
+      '" viewBox="0 ' + -(conf.sag * 2 + 2) + " " + width + " " + (conf.sag * 4 + 4) + '" style="top:' + -(conf.sag * 2 + 2) + 'px" aria-hidden="true" focusable="false">' +
+      '<path d="' + path + '" fill="none" stroke="' + conf.wire + '" stroke-width="' + conf.wireW + '" stroke-linecap="round"/></svg>';
+    el.innerHTML = svg;
+    el.appendChild(frag);
+    return el;
+  }
+
+  function renderGarland() {
+    var bar = greenBar();
+    if (!bar) { if (garland) { garland.el.remove(); garland = null; } return; }
+    var key = (params.get("garland") || CONFIG.garlandVariant).toLowerCase();
+    var conf = GARLANDS[key] || GARLANDS[CONFIG.garlandVariant];
+    // desktop: the bar is static inside the fixed <header>; phones: #mb_btn is positioned itself
+    var host = getComputedStyle(bar).position === "static" ? document.querySelector("header") : bar;
+    var width = Math.round(bar.getBoundingClientRect().width);
+    if (!garland || garland.width !== width || garland.host !== host || garland.key !== key) {
+      if (garland) garland.el.remove();
+      var el = buildGarland(conf, width);
+      host.insertBefore(el, host.firstChild);
+      garland = { el: el, width: width, host: host, key: key };
+      if ("IntersectionObserver" in window) {
+        // pause the twinkle while the bar is off-screen (phones: the bar scrolls away)
+        new IntersectionObserver(function (en) {
+          el.classList.toggle("xmas-paused", !en[0].isIntersecting);
+        }).observe(bar);
+      }
+    }
+    var hr = host.getBoundingClientRect(), br = bar.getBoundingClientRect();
+    garland.el.style.left = Math.round(br.left - hr.left) + "px";
+    garland.el.style.top = Math.round((conf.anchor === "top" ? br.top : br.bottom) - hr.top) + "px";
+    keepMenuTextClear(garland.el);
+  }
+
+  // A bulb must not cover menu text: turn it upwards, or hide it if that doesn't help.
+  function keepMenuTextClear(el) {
+    var rects = contentRects(document.querySelector("header")).concat(
+      contentRects(document.getElementById("mb_btn") || document.createElement("i")));
+    function hits(b) {
+      var r = b.querySelector("svg").getBoundingClientRect();
+      for (var i = 0; i < rects.length; i++) {
+        var c = rects[i];
+        if (c.left < r.right + 1 && c.right > r.left - 1 && c.top < r.bottom + 1 && c.bottom > r.top - 1) return true;
+      }
+      return false;
+    }
+    var bulbs = el.querySelectorAll(".xmas-bulb");
+    for (var i = 0; i < bulbs.length; i++) {
+      var b = bulbs[i];
+      b.style.display = "";
+      b.style.setProperty("--tilt", +b.dataset.turn + +b.dataset.tilt + "deg");
+      if (!hits(b)) continue;
+      b.style.setProperty("--tilt", 180 - +b.dataset.turn + +b.dataset.tilt + "deg");
+      if (hits(b)) b.style.display = "none";
+    }
+  }
+
   /* ---------- mounting ---------- */
 
   var current = null; // { layout, all, masked, entries, host }
@@ -379,14 +598,15 @@
     if (current || !document.querySelector("header")) return;
     document.documentElement.classList.add("xmas-on");
     render();
+    renderGarland();
     var t;
     window.addEventListener("resize", function () {
       clearTimeout(t);
-      t = setTimeout(render, 150);
+      t = setTimeout(function () { render(); renderGarland(); }, 150);
     });
     // text can still move after start: web fonts, call-tracking phone numbers, lazy images
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshMasks);
-    window.addEventListener("load", refreshMasks);
+    window.addEventListener("load", function () { refreshMasks(); renderGarland(); });
     setTimeout(refreshMasks, 1500);
     setTimeout(refreshMasks, 4000);
   }

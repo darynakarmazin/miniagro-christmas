@@ -47,8 +47,64 @@
   to   { transform: rotate(5deg); }
 }
 
+/* ---------- garland along the green menu bar ---------- */
+
+.xmas-garland {
+  position: absolute;
+  width: 100%;
+  height: 0;
+  z-index: 0; /* below the site's dropdown menus (z-index 2+) */
+  pointer-events: none;
+}
+.xmas-garland__wire { position: absolute; left: 0; overflow: visible; }
+
+.xmas-bulb {
+  position: absolute;
+  display: block;
+  line-height: 0;
+  transform: translateX(-50%) rotate(var(--tilt, 0deg));
+  transform-origin: 50% 0;
+}
+.xmas-bulb svg { position: relative; display: block; }
+/* the "on" glass lies exactly over the darker "off" glass and fades in and out */
+.xmas-bulb .xmas-bulb__on { position: absolute; left: 0; top: 0; }
+
+/* the glow is a soft radial light behind the bulb; only its opacity is animated */
+.xmas-bulb__glow {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: var(--glow-size, 30px);
+  height: var(--glow-size, 30px);
+  margin: calc(var(--glow-size, 30px) / -2) 0 0 calc(var(--glow-size, 30px) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow) 0%, color-mix(in srgb, var(--glow) 45%, transparent) 30%, transparent 70%);
+  opacity: .55;
+  animation: xmas-sparkle var(--tw-dur, 2s) ease-in-out var(--tw-delay, 0s) infinite alternate;
+}
+.xmas-bulb .xmas-bulb__on { animation: xmas-sparkle var(--tw-dur, 2s) ease-in-out var(--tw-delay, 0s) infinite alternate; }
+
+/* each bulb shines, briefly dips almost off and flares up again — every bulb with its own timing */
+@keyframes xmas-sparkle {
+  0%, 40% { opacity: 1; }
+  55%     { opacity: .1; }
+  70%,100%{ opacity: .9; }
+}
+
+.xmas-garland--led .xmas-bulb__glow { top: 62%; }
+/* A, E — warm mini lights */
+.xmas-garland--mini .xmas-bulb__glow { top: 64%; }
+.xmas-garland--rice .xmas-bulb__glow { top: 62%; }
+/* C — festoon globes: slow, warm breathing */
+.xmas-garland--globe .xmas-bulb__glow { top: 58%; }
+
+.xmas-paused .xmas-bulb__glow,
+.xmas-paused .xmas-bulb__on { animation-play-state: paused; }
+
 /* ---------- accessibility ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .xmas-swing { animation: none; }
+  .xmas-bulb__glow, .xmas-bulb__on { animation: none; }
+  .xmas-bulb__glow { opacity: .7; }
 }
