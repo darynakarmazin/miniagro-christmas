@@ -8,7 +8,6 @@
  *
  * URL switches for testing:
  *   ?xmas=off       disable decor
- *   ?xmas=force     show decor outside the season dates
  *   ?branch=a|b|off fir branches: a without cones, b with cones, off none
  *   ?garland=a..e|off garland style along the green menu bar
  *   ?badge=a..c     festive badge on the home-page banner (a: gift tag, b: ribbon, c: card)
@@ -17,8 +16,6 @@
   "use strict";
 
   var CONFIG = {
-    // shown from 1 Dec to 14 Jan (inclusive), month is 1-based
-    season: { from: [12, 1], to: [1, 14] },
     // opacity of the decor where it overlaps header content (0..1)
     overlapOpacity: 0.28,
     // overall size of branches and balls (1 = layout values below)
@@ -36,16 +33,7 @@
   var BASE = script && script.src ? script.src.replace(/[^/]*(\?.*)?$/, "") : "xmas/";
   var params = new URLSearchParams(location.search);
 
-  function inSeason(d) {
-    var m = d.getMonth() + 1, day = d.getDate();
-    var f = CONFIG.season.from, t = CONFIG.season.to;
-    var afterStart = m > f[0] || (m === f[0] && day >= f[1]);
-    var beforeEnd = m < t[0] || (m === t[0] && day <= t[1]);
-    return f[0] > t[0] ? afterStart || beforeEnd : afterStart && beforeEnd;
-  }
-
   if (params.get("xmas") === "off") return;
-  if (params.get("xmas") !== "force" && !inSeason(new Date())) return;
 
   /* ---------- branch art ---------- */
 

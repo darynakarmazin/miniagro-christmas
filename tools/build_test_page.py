@@ -86,7 +86,7 @@ def main() -> None:
             "<script>(function(){var p=new URLSearchParams(location.search);"
             "document.querySelectorAll('#xmas-demo select').forEach(function(s){"
             "var v=p.get(s.dataset.p);if(v)s.value=v;"
-            "s.addEventListener('change',function(){p.set(s.dataset.p,s.value);p.set('xmas','force');"
+            "s.addEventListener('change',function(){p.set(s.dataset.p,s.value);p.delete('xmas');"
             "location.search=p.toString();});});})();</script>\n"
         )
         html = html.replace("</body>", demo + "</body>", 1)
