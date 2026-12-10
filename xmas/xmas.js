@@ -9,7 +9,8 @@
  * URL switches for testing:
  *   ?xmas=off       disable decor
  *   ?xmas=force     show decor outside the season dates
- *   ?garland=a..e   garland style along the green menu bar
+ *   ?branch=a|b|off fir branches: a without cones, b with cones, off none
+ *   ?garland=a..e|off garland style along the green menu bar
  *   ?badge=a..c     festive badge on the home-page banner (a: card, b: ribbon, c: gift tag)
  */
 (function () {
@@ -49,7 +50,7 @@
   /* ---------- branch art ---------- */
 
   var BRANCH = {
-    src: "img/fir-branch.svg",
+    src: params.get("branch") === "b" ? "img/fir-branch-cones.svg" : "img/fir-branch.svg",
     ratio: 337.209 / 490.894, // height / width of the SVG
     // Main stem of the branch, in image fractions (u = x / width, v = y / height).
     // Measured from the artwork; used to hang the balls exactly on the branch.
@@ -514,6 +515,7 @@
 
   function renderGarland() {
     var bar = greenBar();
+    if (!bar || params.get("garland") === "off") bar = null;
     if (!bar) { if (garland) { garland.el.remove(); garland = null; } return; }
     var key = (params.get("garland") || CONFIG.garlandVariant).toLowerCase();
     var conf = GARLANDS[key] || GARLANDS[CONFIG.garlandVariant];
@@ -899,7 +901,7 @@
 
   function render() {
     var h = host();
-    if (!h) return;
+    if (!h || params.get("branch") === "off") return;
     var lay = layoutFor(window.innerWidth);
     if (!current || current.layout !== lay || current.host !== h) {
       if (current) current.all.forEach(function (c) { c.remove(); });
