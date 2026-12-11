@@ -125,6 +125,40 @@
     },
   ];
 
+  // Variant D: branches fanning out of each corner (corner space, px before CONFIG.size).
+  // Negative rot turns a branch down the side edge.
+  var LUSH = {
+    wide: {
+      branches: [
+        { w: 300, right: 10, top: -30, rot: -62 },
+        { w: 330, right: -10, top: -40, rot: -36 },
+        { w: 360, right: -14, top: -56, rot: -10 },
+        { w: 400, right: -14, top: -78, rot: 14 },
+      ],
+      cones: [
+        { size: 34, right: 52, top: 112, rot: 10 },
+        { size: 28, right: 84, top: 120, rot: -16 },
+        { size: 30, right: 170, top: 46, rot: 6 },
+      ],
+      berries: [
+        { size: 40, right: 88, top: 4 },
+        { size: 34, right: 18, top: 92 },
+        { size: 32, right: 190, top: 22 },
+      ],
+    },
+    narrow: {
+      branches: [
+        { w: 150, right: -8, top: -26, rot: -18 },
+        { w: 230, right: -10, top: -46, rot: 14 },
+      ],
+      cones: [{ size: 18, right: 60, top: 14, rot: 10 }],
+      berries: [
+        { size: 26, right: 56, top: 0 },
+        { size: 22, right: 120, top: 10 },
+      ],
+    },
+  };
+
   /* ---------- geometry ---------- */
 
   // Position of an image point (u, v) in corner space for a given branch placement.
@@ -219,27 +253,36 @@
     deco.firstChild.appendChild(img);
 
     if (BRANCH_KIND === "d") {
-      // a second, shorter branch hanging steeper, and holly berries instead of glass balls
-      var b2 = { w: b.w * 0.72, right: b.right - 6 * S, top: b.top + 30 * S, rot: b.rot + 24 };
-      var img2 = img.cloneNode();
-      img2.style.width = b2.w + "px";
-      img2.style.right = b2.right + "px";
-      img2.style.top = b2.top + "px";
-      img2.style.transform = "rotate(" + b2.rot + "deg)";
-      deco.firstChild.insertBefore(img2, img);
-      [[0.8, 1], [0.52, 0.85], [0.26, 0.75]].forEach(function (u, k) {
-        var v = 0; // stem height at u
-        for (var j = 0; j < BRANCH.stem.length - 1; j++) {
-          var p = BRANCH.stem[j], q = BRANCH.stem[j + 1];
-          if (u[0] <= p[0] && u[0] >= q[0]) { v = p[1] + ((u[0] - p[0]) / (q[0] - p[0])) * (q[1] - p[1]); break; }
-        }
-        var c = toCorner(b, u[0], v);
-        var size = Math.round(46 * S * u[1] * (b.w / 440));
+      // a dense cluster fanning out of the corner: from along the top edge to down the side,
+      // with holly berries and a couple of cones instead of glass balls
+      var fan = window.innerWidth >= 768 ? LUSH.wide : LUSH.narrow;
+      deco.classList.add("xmas-corner--tall");
+      top.classList.add("xmas-corner--tall");
+      img.remove();
+      fan.branches.forEach(function (f) {
+        var im = img.cloneNode();
+        im.style.width = f.w * S + "px";
+        im.style.right = f.right * S + "px";
+        im.style.top = f.top * S + "px";
+        im.style.transform = "rotate(" + f.rot + "deg)";
+        deco.firstChild.appendChild(im);
+      });
+      fan.cones.forEach(function (c, k) {
+        var el = document.createElement("span");
+        el.className = "xmas-cone";
+        el.style.width = c.size * S + "px";
+        el.style.right = c.right * S + "px";
+        el.style.top = c.top * S + "px";
+        el.style.transform = "rotate(" + c.rot + "deg)";
+        el.innerHTML = coneSVG(k);
+        deco.firstChild.appendChild(el);
+      });
+      fan.berries.forEach(function (c, k) {
         var el = document.createElement("span");
         el.className = "xmas-berries";
-        el.style.width = el.style.height = size + "px";
-        el.style.right = Math.round(c.x - size / 2) + "px";
-        el.style.top = Math.round(c.y - size * 0.35) + "px";
+        el.style.width = el.style.height = c.size * S + "px";
+        el.style.right = c.right * S + "px";
+        el.style.top = c.top * S + "px";
         el.innerHTML = berriesSVG(k);
         deco.firstChild.appendChild(el);
       });
@@ -944,6 +987,24 @@
       '<ellipse cx="22" cy="31.8" rx="1.7" ry="1"/></g>' +
       '<g fill="#3a0a0a" opacity=".55"><circle cx="19.8" cy="31.6" r=".8"/><circle cx="29.6" cy="31.6" r=".7"/><circle cx="24.6" cy="38.8" r=".8"/></g>' +
       "</g></svg>";
+  }
+
+  // A small pine cone: overlapping scales on a brown body.
+  function coneSVG(seed) {
+    var id = "xmasc" + ++uid, scales = "";
+    for (var row = 0; row < 7; row++) {
+      var y = 8 + row * 6.2, n = row % 2 ? 3 : 4, half = 9 - Math.abs(row - 3) * 1.3;
+      for (var i = 0; i < n; i++) {
+        var x = 20 - half + ((i + (row % 2 ? 1 : 0.5)) * (half * 2)) / (n + (row % 2 ? 1 : 0));
+        scales += '<path d="M' + (x - 4).toFixed(1) + " " + y + " Q" + x.toFixed(1) + " " + (y + 9) + " " + (x + 4).toFixed(1) + " " + y + ' Z"/>';
+      }
+    }
+    return '<svg viewBox="0 0 40 56" aria-hidden="true" focusable="false"><defs><linearGradient id="' + id +
+      '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3415"/><stop offset=".45" stop-color="#9b6331"/>' +
+      '<stop offset="1" stop-color="#4a2a10"/></linearGradient></defs>' +
+      '<rect x="18.5" y="0" width="3" height="7" rx="1.2" fill="#4a3a20"/>' +
+      '<ellipse cx="20" cy="29" rx="11" ry="24" fill="url(#' + id + ')"/>' +
+      '<g fill="#b57a3f" stroke="#4a2a10" stroke-width=".7">' + scales + "</g></svg>";
   }
 
   /* ---------- snow caps with icicles (variant C) and sprigs on the menu bar (variant D) ---------- */

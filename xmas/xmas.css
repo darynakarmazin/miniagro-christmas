@@ -340,6 +340,9 @@
 .xmas-hang svg { overflow: visible; }
 
 /* D: holly berries on the corner branches and fir sprigs on the free ends of the menu bar */
+.xmas-corner--tall { height: 300px; }
+.xmas-cone { position: absolute; display: block; transform-origin: 50% 0; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+.xmas-cone svg { width: 100%; height: auto; display: block; }
 .xmas-berries { position: absolute; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
 .xmas-berries svg { width: 100%; height: 100%; display: block; }
 .xmas-frost--sprig { overflow: visible; }
