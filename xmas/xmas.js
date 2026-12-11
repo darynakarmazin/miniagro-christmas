@@ -13,6 +13,7 @@
  *                   f golden stars and snowflakes on strings, off none
  *   ?garland=a..e|off garland style along the green menu bar
  *   ?badge=a..c     festive badge on the home-page banner (a: gift tag, b: ribbon, c: card)
+ *   ?tree=1|2|off   Christmas tree in the footer: 1 under the icons, 2 big, off none
  */
 (function () {
   "use strict";
@@ -31,6 +32,8 @@
     badgeVariant: "a",
     badgeTitle: "З Новим роком",
     badgeText: "та Різдвом Христовим!",
+    // Christmas tree in the footer: "1" under the social icons | "2" big, the footer's full height | "" none
+    treeVariant: "2",
   };
 
   // Folder of this script, so images resolve both on the test page and in the OpenCart theme.
@@ -1284,6 +1287,200 @@
     refreshMasks();
   }
 
+  /* ---------- Christmas tree in the footer, under the social icons ---------- */
+
+  // The tree is built from the same fir branches, glass balls and garland bulbs as the header,
+  // in its own space of TREE.w x TREE.h units; CSS scales it (--s) for each screen width.
+  var TREE_KIND = (params.get("tree") || CONFIG.treeVariant || "off").toLowerCase();
+  // 1: a slimmer tree under the icons; 2: wider lower branches for the big full-height tree
+  var TREE = TREE_KIND === "1"
+    ? { w: 260, h: 350, cx: 130, len0: 32, grow: 10.6, spread: 80 }
+    : { w: 330, h: 350, cx: 165, len0: 34, grow: 13.8, spread: 107 };
+
+  // Branch base point in tree space -> where image point (u, v) ends up (side: -1 left, 1 right).
+  function treePoint(t, u, v) {
+    var h = t.len * BRANCH.ratio;
+    var a = (t.rot * Math.PI) / 180;
+    var sx = -(1 - u) * t.len, sy = (v - BRANCH.stem[0][1]) * h;
+    var rx = sx * Math.cos(a) - sy * Math.sin(a);
+    var ry = sx * Math.sin(a) + sy * Math.cos(a);
+    return { x: TREE.cx + t.side * -rx, y: t.y + ry };
+  }
+
+  function treeBranch(t) {
+    var wrap = document.createElement("span");
+    wrap.className = "xmas-tree__branch";
+    wrap.style.left = TREE.cx + "px";
+    wrap.style.top = t.y + "px";
+    wrap.style.transform = (t.side > 0 ? "scaleX(-1) " : "") + "rotate(" + t.rot + "deg)";
+    var img = document.createElement("img");
+    img.src = BASE + BRANCH.src;
+    img.alt = "";
+    img.style.width = t.len + "px";
+    img.style.left = -t.len + "px";
+    img.style.top = -BRANCH.stem[0][1] * t.len * BRANCH.ratio + "px";
+    wrap.appendChild(img);
+    return wrap;
+  }
+
+  // a sagging string of warm mini bulbs from point a to point b, like garland A
+  function treeLights(a, b, sag, count, rand, wires) {
+    var conf = GARLANDS.a, frag = document.createDocumentFragment();
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + sag * 2;
+    wires.push("M" + a.x.toFixed(1) + " " + a.y.toFixed(1) + " Q" + mx.toFixed(1) + " " + my.toFixed(1) + " " + b.x.toFixed(1) + " " + b.y.toFixed(1));
+    for (var i = 0; i < count; i++) {
+      var s = (i + 0.5) / count, q = 1 - s;
+      var x = q * q * a.x + 2 * q * s * mx + s * s * b.x;
+      var y = q * q * a.y + 2 * q * s * my + s * s * b.y;
+      var el = document.createElement("span");
+      el.className = "xmas-bulb";
+      el.style.left = x.toFixed(1) + "px";
+      el.style.top = (y - 1).toFixed(1) + "px";
+      el.style.setProperty("--tilt", ((rand() - 0.5) * 24).toFixed(1) + "deg");
+      el.style.setProperty("--glow", conf.colors[0]);
+      el.style.setProperty("--glow-size", conf.glow + "px");
+      el.style.setProperty("--tw-dur", (conf.dur[0] + rand() * (conf.dur[1] - conf.dur[0])).toFixed(2) + "s");
+      el.style.setProperty("--tw-delay", (-rand() * conf.dur[1]).toFixed(2) + "s");
+      el.innerHTML = '<span class="xmas-bulb__glow"></span>' +
+        bulbSVG(conf.bulb, conf.colors[0], "xmasd" + ++uid, conf.dim) +
+        bulbSVG(conf.bulb, conf.colors[0], "xmasb" + ++uid, false).replace("<svg ", '<svg class="xmas-bulb__on" ');
+      frag.appendChild(el);
+    }
+    return frag;
+  }
+
+  function treeBall(x, y, r, color, len, i) {
+    var w = r * 2 + 2;
+    var parts = ballParts({ x: 0, r: r, len: len, color: color, dur: 3.6 + (i % 4) * 0.5, delay: -(i * 0.7) }, y);
+    [parts.thread, parts.ball].forEach(function (p) { p.style.right = ""; p.style.left = x - w / 2 + "px"; });
+    return parts;
+  }
+
+  function treeExtras() {
+    var star = "";
+    for (var k = 0; k < 10; k++) {
+      var ang = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? 7 : 17;
+      star += (k ? " L" : "M") + (30 + rr * Math.cos(ang)).toFixed(1) + " " + (30 + rr * Math.sin(ang)).toFixed(1);
+    }
+    function gift(x, y, w, h, box, ribbon) {
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.5" fill="' + box + '"/>' +
+        '<rect x="' + (x + w / 2) + '" y="' + y + '" width="' + w / 2 + '" height="' + h + '" fill="#000" opacity=".13"/>' +
+        '<rect x="' + (x + w / 2 - 2.5) + '" y="' + y + '" width="5" height="' + h + '" fill="' + ribbon + '"/>' +
+        '<rect x="' + x + '" y="' + (y + 6) + '" width="' + w + '" height="4" fill="' + ribbon + '"/>' +
+        '<path d="M' + (x + w / 2) + " " + y + " c-9 -9 -14 -1 -7 2 z M" + (x + w / 2) + " " + y + ' c9 -9 14 -1 7 2 z" fill="none" stroke="' + ribbon + '" stroke-width="2.2"/>';
+    }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" ';
+    return {
+      star: svg + 'class="xmas-tree__star" style="left:' + (TREE.cx - 30) + 'px" width="60" height="60" viewBox="0 0 60 60">' +
+        '<defs><radialGradient id="xmastg' + ++uid + '"><stop offset="0" stop-color="#fff6cf"/><stop offset=".4" stop-color="#ffd25e" stop-opacity=".5"/>' +
+        '<stop offset="1" stop-color="#ffd25e" stop-opacity="0"/></radialGradient></defs>' +
+        '<circle class="xmas-tree__halo" cx="30" cy="30" r="30" fill="url(#xmastg' + uid + ')"/>' +
+        '<path d="' + star + 'Z" fill="#ffd34d" stroke="#c98a12" stroke-width="1.3" stroke-linejoin="round"/>' +
+        '<path d="M30 13 L33 26 L30 30Z" fill="#fff6c8" opacity=".85"/></svg>',
+      base: svg + 'class="xmas-tree__base" style="left:' + (TREE.cx - 130) + 'px" width="260" height="70" viewBox="0 0 260 70">' +
+        '<defs><linearGradient id="xmastk' + ++uid + '" x1="0" x2="1"><stop offset="0" stop-color="#8a5a32"/><stop offset="1" stop-color="#4d2f17"/></linearGradient></defs>' +
+        '<ellipse cx="130" cy="60" rx="118" ry="9" fill="#e6eef5"/>' +
+        '<rect x="120" y="0" width="20" height="58" rx="2" fill="url(#xmastk' + uid + ')"/>' +
+        gift(56, 28, 36, 30, "#d7263d", "#ffd25e") + gift(160, 22, 32, 36, "#e0a82e", "#c81d33") + gift(190, 40, 26, 19, "#2a7a37", "#f4f4f4") +
+        "</svg>",
+    };
+  }
+
+  function buildTree() {
+    var rand = rng(20261225);
+    var box = document.createElement("div");
+    box.className = "xmas-tree";
+    box.setAttribute("aria-hidden", "true");
+    var inner = document.createElement("div");
+    inner.className = "xmas-tree__in xmas-garland--mini";
+    inner.style.width = TREE.w + "px";
+    inner.style.height = TREE.h + "px";
+    box.appendChild(inner);
+    var extras = treeExtras();
+    inner.insertAdjacentHTML("beforeend", extras.base);
+    // a thin trunk behind the branches
+    var trunk = document.createElement("span");
+    trunk.className = "xmas-tree__trunk";
+    trunk.style.left = TREE.cx - 6 + "px";
+    inner.appendChild(trunk);
+
+    // dark green body behind the branches: the gaps between needles show "deep" fir, not the page
+    inner.insertAdjacentHTML("beforeend",
+      '<svg class="xmas-tree__body" width="' + TREE.w + '" height="' + TREE.h + '" viewBox="0 0 ' + TREE.w + " " + TREE.h + '" aria-hidden="true" focusable="false">' +
+      '<defs><linearGradient id="xmastb' + ++uid + '" x1="0" x2="1"><stop offset="0" stop-color="#2d6b2f"/><stop offset="1" stop-color="#173f1b"/></linearGradient></defs>' +
+      '<path d="M' + TREE.cx + " 44 L" + (TREE.cx + TREE.spread) + " 252 Q" + TREE.cx + " 270 " + (TREE.cx - TREE.spread) + ' 252Z" fill="url(#xmastb' + uid + ')"/></svg>');
+
+    // tiers from the bottom up, so each higher tier lies over the one below (and over its lights)
+    var tiers = 10, b = 0, lit = 0, below = null;
+    for (var i = tiers - 1; i >= 0; i--) {
+      var y = 46 + i * 21.5, len = TREE.len0 + i * TREE.grow;
+      var rows = [
+        { y: y + 5, len: len * 0.84, rot: 24 }, // drooping under-layer, fills the gaps
+        { y: y, len: len, rot: 4 - i * 0.6 },
+      ];
+      var tier = [];
+      rows.forEach(function (r) {
+        [-1, 1].forEach(function (side) {
+          var t = { y: r.y, len: r.len, rot: r.rot, side: side };
+          tier.push(t);
+          inner.appendChild(treeBranch(t));
+        });
+      });
+      // short branches hanging down in the middle hide the trunk
+      if (i > 0) {
+        inner.appendChild(treeBranch({ y: y - 3, len: len * 0.45, rot: 58, side: -1 }));
+        inner.appendChild(treeBranch({ y: y - 3, len: len * 0.45, rot: 58, side: 1 }));
+      }
+      var L = tier[2], R = tier[3];
+      // every other tier: a garland from one side to the other, resting on the branches
+      if (i % 2 === 1) {
+        var wires = [];
+        // it runs down across the tree, from this tier on one side to the next tier on the other
+        var lo = below || tier;
+        var a = treePoint(L, 0.14, 0.56), c = treePoint(lo[3], 0.3, 0.6);
+        if (lit++ % 2) { a = treePoint(R, 0.14, 0.56); c = treePoint(lo[2], 0.3, 0.6); }
+        var lights = treeLights(a, c, 5 + i * 0.5, 5 + Math.round(i * 1.3), rand, wires);
+        inner.insertAdjacentHTML("beforeend",
+          '<svg class="xmas-tree__wire" width="' + TREE.w + '" height="' + TREE.h + '" viewBox="0 0 ' + TREE.w + " " + TREE.h + '" aria-hidden="true" focusable="false">' +
+          '<path d="' + wires.join(" ") + '" fill="none" stroke="#4a4236" stroke-width="1.1"/></svg>');
+        inner.appendChild(lights);
+      }
+      // the other tiers: glass balls hanging from the branches
+      if (i % 2 === 0 && i > 0) {
+        [[L, 0.4], [R, 0.66], [L, 0.84], [R, 0.22]].forEach(function (p, k) {
+          if (i < 4 && k > 1) return;
+          var at = treePoint(p[0], p[1], 0.6);
+          var r = 5.5 + i * 0.35 + rand() * 1.5;
+          var color = (b++ % 2) ? "gold" : "red";
+          var parts = treeBall(at.x, at.y, r, color, 6 + Math.round(rand() * 8), b);
+          inner.appendChild(parts.thread);
+          inner.appendChild(parts.ball);
+        });
+      }
+      below = tier;
+    }
+    // the crown: one branch pointing up, the star on it
+    inner.appendChild(treeBranch({ y: 52, len: 40, rot: 85, side: -1 }));
+    inner.appendChild(treeBranch({ y: 52, len: 40, rot: 85, side: 1 }));
+    inner.insertAdjacentHTML("beforeend", extras.star);
+    return box;
+  }
+
+  // Placement and size are plain CSS (xmas.css): bottom right of the footer, per screen width.
+  function renderTree() {
+    var footer = document.querySelector("footer");
+    if (!footer || (TREE_KIND !== "1" && TREE_KIND !== "2")) return;
+    var tree = buildTree();
+    tree.className += " xmas-tree--" + TREE_KIND;
+    // On this site the <body> itself scrolls, so the tree lives inside the footer and moves with it:
+    // an empty zero-height block (no layout change) is the positioned box it stands in.
+    var anchor = document.createElement("div");
+    anchor.className = "xmas-tree-anchor";
+    anchor.setAttribute("aria-hidden", "true");
+    anchor.appendChild(tree);
+    footer.appendChild(anchor);
+  }
+
   function init() {
     if (current || !document.querySelector("header")) return;
     document.documentElement.classList.add("xmas-on");
@@ -1292,6 +1489,7 @@
     renderGarland();
     startSnow();
     renderBadge();
+    renderTree();
     var t;
     window.addEventListener("resize", function () {
       clearTimeout(t);

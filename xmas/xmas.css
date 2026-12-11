@@ -364,3 +364,81 @@
   .xmas-bulb__glow, .xmas-bulb__on { animation: none; }
   .xmas-bulb__glow { opacity: .7; }
 }
+
+/* ---------- Christmas tree in the footer ---------- */
+
+/* empty zero-height block at the end of the footer: the tree stands on its bottom right */
+.xmas-tree-anchor { position: relative; height: 0; }
+
+/* drawn at 260/330 x 350 px and scaled by --s; the box clips what runs past the screen edge */
+.xmas-tree {
+  --tw: 330px;
+  --s: .8;
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  width: calc(var(--tw) * var(--s));
+  height: calc(350px * var(--s));
+  overflow: hidden;
+  z-index: 1;
+  pointer-events: none;
+  line-height: 0;
+}
+.xmas-tree--1 { --tw: 260px; }
+
+/* footer in one row: tree 1 in the "social" column under the icons; tree 2 the footer's full height,
+   its lowest branches running past the content's right edge (cut off at the screen edge) */
+@media (min-width: 1360px) {
+  .xmas-tree--1 { --s: .857; right: calc(max(15px, (100% - 1540px) / 2) + 39px); }
+  .xmas-tree--2 {
+    --s: 1.286;
+    right: max(0px, max(15px, (100% - 1540px) / 2) - 130px);
+    width: calc(424px - max(0px, 130px - max(15px, (100% - 1540px) / 2)));
+  }
+}
+/* the "social" column wraps to a second row */
+@media (min-width: 1200px) and (max-width: 1359px) {
+  .xmas-tree--1 { --s: .8; right: 20px; }
+  .xmas-tree--2 { --s: 1.14; }
+}
+/* tablets: the footer is centred; the tree stays right of the copyright line */
+@media (min-width: 992px) and (max-width: 1199px) {
+  .xmas-tree--1 { --s: .97; right: 20px; }
+  .xmas-tree--2 { --s: 1.03; }
+}
+@media (min-width: 769px) and (max-width: 991px) {
+  .xmas-tree--1 { --s: .8; right: 20px; }
+  .xmas-tree--2 { --s: .714; }
+}
+/* phones: a small tree to the right of the icons, above the copyright */
+@media (max-width: 768px) {
+  .xmas-tree--1, .xmas-tree--2 { --s: .274; right: 6px; bottom: 34px; }
+}
+.xmas-tree__in { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(var(--s)); }
+.xmas-tree__branch { position: absolute; width: 0; height: 0; transform-origin: 0 0; }
+.xmas-tree__branch img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .18));
+}
+.xmas-tree__trunk {
+  position: absolute;
+  top: 230px;
+  width: 12px;
+  height: 80px;
+  background: linear-gradient(90deg, #7a4f2c, #4d2f17);
+  border-radius: 4px;
+}
+.xmas-tree__base { position: absolute; bottom: 0; }
+.xmas-tree__star { position: absolute; top: -6px; }
+.xmas-tree__wire { position: absolute; left: 0; top: 0; overflow: visible; }
+.xmas-tree__body { position: absolute; left: 0; top: 0; filter: blur(3px); }
+.xmas-tree__halo { animation: xmas-tree-halo 3s ease-in-out infinite alternate; }
+@keyframes xmas-tree-halo {
+  from { opacity: .55; }
+  to   { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-tree__halo { animation: none; }
+}

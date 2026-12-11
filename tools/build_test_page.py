@@ -67,7 +67,7 @@ def main() -> None:
             "var s=document.createElement('script');s.src=b+'xmas.js'+v;document.head.appendChild(s);})();</script>\n"
         )
         html = html.replace("</head>", loader + "</head>", 1)
-        # Test-only demo switcher: three plain dropdowns that put the variant into the URL.
+        # Test-only demo switcher: plain dropdowns that put the variant into the URL.
         demo = (
             "<style>#xmas-demo *{all:revert}</style>"  # the theme styles selects/labels globally
             '<div id="xmas-demo" style="all:revert;position:fixed;left:8px;bottom:8px;max-width:calc(100vw - 34px);z-index:2147483647;'
@@ -83,7 +83,10 @@ def main() -> None:
             '<option value="e">E — рисинки хвилею</option><option value="off">без гірлянди</option></select></label> '
             '<label>Плашка <select data-p="badge">'
             '<option value="a">A — бирка</option><option value="b">B — стрічка</option>'
-            '<option value="c">C — листівка</option><option value="off">без плашки</option></select></label>'
+            '<option value="c">C — листівка</option><option value="off">без плашки</option></select></label> '
+            '<label>Ялинка <select data-p="tree">'
+            '<option value="1">1 — під іконками</option><option value="2" selected>2 — велика на весь футер</option>'
+            '<option value="off">без ялинки</option></select></label>'
             "</div>\n"
             "<script>(function(){var p=new URLSearchParams(location.search);"
             "document.querySelectorAll('#xmas-demo select').forEach(function(s){"
