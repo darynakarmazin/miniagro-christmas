@@ -42,7 +42,8 @@ def rewrite(html: str) -> str:
 
 
 # The demo must not count in the store's analytics: Google Tag Manager, Google Ads (gtag) and
-# Binotel call tracking are cut out. Anything containing one of these markers is dropped.
+# Binotel call tracking are cut out (anything containing one of these markers), and so is
+# the Facebook page widget.
 TRACKERS = ("googletagmanager.com", "gtag('config'", "binotel.com")
 
 
@@ -53,6 +54,11 @@ def strip_trackers(html: str) -> str:
     html = re.sub(r"<script\b[^>]*>.*?</script>", drop, html, flags=re.S | re.I)
     html = re.sub(r"<noscript>.*?</noscript>", drop, html, flags=re.S | re.I)
     html = re.sub(r"<link\b[^>]*>", drop, html, flags=re.I)
+    # The site's c.js puts a Facebook page widget into #f_fcb_iframe. Without the id it finds
+    # nothing; the empty block keeps the size s.css gives that id, so the footer's layout stays.
+    fb = '<div id="f_fcb_iframe" class="l-visible"></div>'
+    assert html.count(fb) == 1
+    html = html.replace(fb, '<div class="l-visible" style="margin:30px auto 0;max-width:300px;width:100%;height:155px"></div>', 1)
     # phone links still call gtag('event', ...) on click: a no-op that sends nothing
     stub = "<!-- test-only: analytics removed, gtag() does nothing -->\n<script>window.dataLayer = []; function gtag() {}</script>\n"
     return html.replace("</head>", stub + "</head>", 1)
