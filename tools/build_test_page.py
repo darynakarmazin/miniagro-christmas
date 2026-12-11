@@ -85,7 +85,7 @@ def main() -> None:
             '<option value="a">A — бирка</option><option value="b">B — стрічка</option>'
             '<option value="c">C — листівка</option><option value="off">без плашки</option></select></label> '
             '<label>Ялинка <select data-p="tree">'
-            '<option value="1">1 — під іконками</option><option value="2" selected>2 — велика на весь футер</option>'
+            '<option value="1" selected>1 — велика на весь футер</option><option value="2">2 — під іконками</option>'
             '<option value="off">без ялинки</option></select></label>'
             "</div>\n"
             "<script>(function(){var p=new URLSearchParams(location.search);"

@@ -384,13 +384,13 @@
   pointer-events: none;
   line-height: 0;
 }
-.xmas-tree--1 { --tw: 260px; }
+.xmas-tree--2 { --tw: 260px; }
 
-/* footer in one row: tree 1 in the "social" column under the icons; tree 2 the footer's full height,
+/* footer in one row: tree 2 in the "social" column under the icons; tree 1 the footer's full height,
    its lowest branches running past the content's right edge (cut off at the screen edge) */
 @media (min-width: 1360px) {
-  .xmas-tree--1 { --s: .857; right: calc(max(15px, (100% - 1540px) / 2) + 39px); }
-  .xmas-tree--2 {
+  .xmas-tree--2 { --s: .857; right: calc(max(15px, (100% - 1540px) / 2) + 39px); }
+  .xmas-tree--1 {
     --s: 1.286;
     right: max(0px, max(15px, (100% - 1540px) / 2) - 130px);
     width: calc(424px - max(0px, 130px - max(15px, (100% - 1540px) / 2)));
@@ -398,21 +398,21 @@
 }
 /* the "social" column wraps to a second row */
 @media (min-width: 1200px) and (max-width: 1359px) {
-  .xmas-tree--1 { --s: .8; right: 20px; }
-  .xmas-tree--2 { --s: 1.14; }
+  .xmas-tree--2 { --s: .8; right: 20px; }
+  .xmas-tree--1 { --s: 1.14; }
 }
 /* tablets: the footer is centred; the tree stays right of the copyright line */
 @media (min-width: 992px) and (max-width: 1199px) {
-  .xmas-tree--1 { --s: .97; right: 20px; }
-  .xmas-tree--2 { --s: 1.03; }
+  .xmas-tree--2 { --s: .97; right: 20px; }
+  .xmas-tree--1 { --s: 1.03; }
 }
 @media (min-width: 769px) and (max-width: 991px) {
-  .xmas-tree--1 { --s: .8; right: 20px; }
-  .xmas-tree--2 { --s: .714; }
+  .xmas-tree--2 { --s: .8; right: 20px; }
+  .xmas-tree--1 { --s: .714; }
 }
 /* phones: a small tree to the right of the icons, above the copyright */
 @media (max-width: 768px) {
-  .xmas-tree--1, .xmas-tree--2 { --s: .274; right: 6px; bottom: 34px; }
+  .xmas-tree--2, .xmas-tree--1 { --s: .274; right: 6px; bottom: 34px; }
 }
 .xmas-tree__in { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(var(--s)); }
 .xmas-tree__branch { position: absolute; width: 0; height: 0; transform-origin: 0 0; }

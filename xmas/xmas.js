@@ -13,7 +13,7 @@
  *                   f golden stars and snowflakes on strings, off none
  *   ?garland=a..e|off garland style along the green menu bar
  *   ?badge=a..c     festive badge on the home-page banner (a: gift tag, b: ribbon, c: card)
- *   ?tree=1|2|off   Christmas tree in the footer: 1 under the icons, 2 big, off none
+ *   ?tree=1|2|off   Christmas tree in the footer: 1 big, 2 under the icons, off none
  */
 (function () {
   "use strict";
@@ -32,8 +32,8 @@
     badgeVariant: "a",
     badgeTitle: "З Новим роком",
     badgeText: "та Різдвом Христовим!",
-    // Christmas tree in the footer: "1" under the social icons | "2" big, the footer's full height | "" none
-    treeVariant: "2",
+    // Christmas tree in the footer: "1" big, the footer's full height | "2" under the social icons | "" none
+    treeVariant: "1",
   };
 
   // Folder of this script, so images resolve both on the test page and in the OpenCart theme.
@@ -1292,8 +1292,8 @@
   // The tree is built from the same fir branches, glass balls and garland bulbs as the header,
   // in its own space of TREE.w x TREE.h units; CSS scales it (--s) for each screen width.
   var TREE_KIND = (params.get("tree") || CONFIG.treeVariant || "off").toLowerCase();
-  // 1: a slimmer tree under the icons; 2: wider lower branches for the big full-height tree
-  var TREE = TREE_KIND === "1"
+  // 1: wider lower branches for the big full-height tree; 2: a slimmer tree under the icons
+  var TREE = TREE_KIND === "2"
     ? { w: 260, h: 350, cx: 130, len0: 32, grow: 10.6, spread: 80 }
     : { w: 330, h: 350, cx: 165, len0: 34, grow: 13.8, spread: 107 };
 
