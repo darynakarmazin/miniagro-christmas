@@ -143,32 +143,15 @@ div.home-page div.help-text {
   <!-- Product availability для traktor -->
   
   <!-- Preconnect для поліпшення продуктивності -->
-  <link rel="preconnect" href="https://www.googletagmanager.com/">
-  <link href="https://www.googletagmanager.com/gtag/js?id=AW-781694520" rel="preconnect" as="script">
+  
+  
   <!-- Google Tag Manager -->
-  <script>
-    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(), event: 'gtm.js'
-    });
-    var f = d.getElementsByTagName(s)[0],
-      j = d.createElement(s),
-      dl = l != 'dataLayer' ? '&l=' + l : '';
-    j.async = true;
-    j.src =
-      'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-    f.parentNode.insertBefore(j, f);
-    })(window, document, 'script', 'dataLayer', 'GTM-NGBH5LF');
-  </script>
+  
   <!-- End Google Tag Manager -->
 
   <!-- Google Tag Manager та аналітика -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-781694520"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'AW-781694520');
-  </script>
+  
+  
 
   <meta name="facebook-domain-verification" content="8b83am65ysa0cvnocczf2dxyr19vq3" />
 
@@ -176,13 +159,7 @@ div.home-page div.help-text {
 
 
 
-<script type="text/javascript">
-  (function(d, w, s) {
-	var widgetHash = 'nza8zfm5b3c1b40z1u96', ctw = d.createElement(s); ctw.type = 'text/javascript'; ctw.async = true;
-	ctw.src = '//widgets.binotel.com/calltracking/widgets/'+ widgetHash +'.js';
-	var sn = d.getElementsByTagName(s)[0]; sn.parentNode.insertBefore(ctw, sn);
-  })(document, window, 'script');
-</script>
+
 
 
 
@@ -206,6 +183,8 @@ var options = {"text_view_all_results":"\u041f\u043e\u043a\u0430\u0437\u0430\u04
 LiveSearchJs.init(options); 
 });
 //--></script>
+<!-- test-only: analytics removed, gtag() does nothing -->
+<script>window.dataLayer = []; function gtag() {}</script>
 <!-- test-only: keep this copy out of search engines (duplicate of miniagro.ua) -->
 <meta name="robots" content="noindex, nofollow">
 <!-- test-only fonts (not for production) -->
@@ -217,8 +196,7 @@ LiveSearchJs.init(options);
 <body class="">
 
   <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NGBH5LF" height="0" width="0"
-      style="display:none;visibility:hidden"></iframe></noscript>
+  
   <!-- End Google Tag Manager (noscript) -->
 
     <div class="wr">

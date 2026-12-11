@@ -41,10 +41,27 @@ def rewrite(html: str) -> str:
     return html
 
 
+# The demo must not count in the store's analytics: Google Tag Manager, Google Ads (gtag) and
+# Binotel call tracking are cut out. Anything containing one of these markers is dropped.
+TRACKERS = ("googletagmanager.com", "gtag('config'", "binotel.com")
+
+
+def strip_trackers(html: str) -> str:
+    def drop(m):
+        return "" if any(t in m.group(0) for t in TRACKERS) else m.group(0)
+
+    html = re.sub(r"<script\b[^>]*>.*?</script>", drop, html, flags=re.S | re.I)
+    html = re.sub(r"<noscript>.*?</noscript>", drop, html, flags=re.S | re.I)
+    html = re.sub(r"<link\b[^>]*>", drop, html, flags=re.I)
+    # phone links still call gtag('event', ...) on click: a no-op that sends nothing
+    stub = "<!-- test-only: analytics removed, gtag() does nothing -->\n<script>window.dataLayer = []; function gtag() {}</script>\n"
+    return html.replace("</head>", stub + "</head>", 1)
+
+
 def main() -> None:
     with_decor = "--no-decor" not in sys.argv
     with open(SNAPSHOT, encoding="utf-8") as f:
-        html = rewrite(f.read())
+        html = strip_trackers(rewrite(f.read()))
 
     banner = "<!-- LOCAL TEST COPY of miniagro.ua homepage. Assets load from the live site. -->\n"
 
