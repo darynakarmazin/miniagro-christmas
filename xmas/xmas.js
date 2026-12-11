@@ -581,6 +581,14 @@
     return el;
   }
 
+  // Toggle a class on el while watch is off-screen: CSS pauses the animations under it.
+  function pauseOffscreen(watch, el, cls) {
+    if (!("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (en) {
+      el.classList.toggle(cls, !en[0].isIntersecting);
+    }).observe(watch);
+  }
+
   function renderGarland() {
     var bar = greenBar();
     if (!bar || params.get("garland") === "off") bar = null;
@@ -595,12 +603,8 @@
       var el = buildGarland(conf, width);
       host.insertBefore(el, host.firstChild);
       garland = { el: el, width: width, host: host, key: key };
-      if ("IntersectionObserver" in window) {
-        // pause the twinkle while the bar is off-screen (phones: the bar scrolls away)
-        new IntersectionObserver(function (en) {
-          el.classList.toggle("xmas-paused", !en[0].isIntersecting);
-        }).observe(bar);
-      }
+      // pause the twinkle while the bar is off-screen (phones: the bar scrolls away)
+      pauseOffscreen(bar, el, "xmas-paused");
     }
     var hr = host.getBoundingClientRect(), br = bar.getBoundingClientRect();
     garland.el.style.left = Math.round(br.left - hr.left) + "px";
@@ -1439,7 +1443,7 @@
         var lo = below || tier;
         var a = treePoint(L, 0.14, 0.56), c = treePoint(lo[3], 0.3, 0.6);
         if (lit++ % 2) { a = treePoint(R, 0.14, 0.56); c = treePoint(lo[2], 0.3, 0.6); }
-        var lights = treeLights(a, c, 5 + i * 0.5, 5 + Math.round(i * 1.3), rand, wires);
+        var lights = treeLights(a, c, 5 + i * 0.5, 4 + Math.round(i * 0.8), rand, wires);
         inner.insertAdjacentHTML("beforeend",
           '<svg class="xmas-tree__wire" width="' + TREE.w + '" height="' + TREE.h + '" viewBox="0 0 ' + TREE.w + " " + TREE.h + '" aria-hidden="true" focusable="false">' +
           '<path d="' + wires.join(" ") + '" fill="none" stroke="#4a4236" stroke-width="1.1"/></svg>');
@@ -1479,11 +1483,14 @@
     anchor.setAttribute("aria-hidden", "true");
     anchor.appendChild(tree);
     footer.appendChild(anchor);
+    pauseOffscreen(tree, tree, "xmas-paused");
   }
 
   function init() {
     if (current || !document.querySelector("header")) return;
     document.documentElement.classList.add("xmas-on");
+    // phones: the header scrolls away - its swinging balls stop meanwhile
+    pauseOffscreen(document.querySelector("header"), document.documentElement, "xmas-header-off");
     render();
     renderFrost();
     renderGarland();

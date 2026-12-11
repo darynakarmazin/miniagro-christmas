@@ -101,8 +101,12 @@
 /* C — festoon globes: slow, warm breathing */
 .xmas-garland--globe .xmas-bulb__glow { top: 58%; }
 
+/* off-screen decor stands still (see pauseOffscreen in xmas.js) */
 .xmas-paused .xmas-bulb__glow,
-.xmas-paused .xmas-bulb__on { animation-play-state: paused; }
+.xmas-paused .xmas-bulb__on,
+.xmas-paused .xmas-swing,
+.xmas-paused .xmas-tree__halo,
+.xmas-header-off header .xmas-swing { animation-play-state: paused; }
 
 /* ---------- snowfall over the home-page banner ---------- */
 
@@ -435,6 +439,14 @@
 .xmas-tree__wire { position: absolute; left: 0; top: 0; overflow: visible; }
 .xmas-tree__body { position: absolute; left: 0; top: 0; filter: blur(3px); }
 .xmas-tree__halo { animation: xmas-tree-halo 3s ease-in-out infinite alternate; }
+/* kept light: the balls hang still and the glow is steady, only the bulbs' glass twinkles */
+.xmas-tree .xmas-swing,
+.xmas-tree .xmas-bulb__glow { animation: none; }
+/* phones: the small tree is fully static */
+@media (max-width: 768px) {
+  .xmas-tree .xmas-bulb__on,
+  .xmas-tree__halo { animation: none; }
+}
 @keyframes xmas-tree-halo {
   from { opacity: .55; }
   to   { opacity: 1; }
