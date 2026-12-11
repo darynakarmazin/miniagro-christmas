@@ -1108,6 +1108,8 @@
   // F: golden stars, silver snowflakes and little balls on strings of different length,
   // each hanging where it covers no text (strings fade over text via the mask).
   function hangingSVGs(W, hr, limit, rects, phone) {
+    // a rebuilt ornament continues its swing where it was: the phase follows the page clock
+    var clock = (window.performance ? performance.now() : 0) / 1000;
     var rand = rng(1712), html = "", gap = phone ? 58 : 104, kinds = ["star", "flake", "star", "ball", "flake"];
     for (var x = gap * 0.45, i = 0; x < W - 12; x += gap * (0.75 + rand() * 0.5), i++) {
       var kind = kinds[i % kinds.length];
@@ -1120,7 +1122,7 @@
       }
       if (best === null) continue;
       html += '<span class="xmas-swing xmas-hang" style="left:' + Math.round(x - sz / 2) + "px;width:" + sz + "px;height:" +
-        (best + sz) + "px;--swing-dur:" + (3.6 + rand() * 2).toFixed(1) + "s;--swing-delay:-" + (rand() * 3).toFixed(1) + 's">' +
+        (best + sz) + "px;--swing-dur:" + (3.6 + rand() * 2).toFixed(1) + "s;--swing-delay:-" + (rand() * 3 + clock).toFixed(2) + 's">' +
         ornamentSVG(kind, sz, best) + "</span>";
     }
     return html;
@@ -1173,15 +1175,23 @@
     return el;
   }
 
+  var frostKey = "";
+
   function renderFrost() {
-    frost.forEach(function (el) { el.remove(); });
-    frost = [];
     if (!/^[cdef]$/.test(BRANCH_KIND)) return;
     var header = document.querySelector("header");
     var bar = greenBar();
     var mb = document.getElementById("mb_btn");
     var rects = contentRects(header).concat(mb && !header.contains(mb) ? contentRects(mb) : []);
     var barHost = bar && (getComputedStyle(bar).position === "static" ? header : bar);
+    // re-measured several times while the page settles: rebuild only if something moved,
+    // otherwise the swinging ornaments would restart (a visible jerk)
+    var round = function (r) { return [r.left, r.top, r.right, r.bottom].map(Math.round).join(","); };
+    var key = window.innerWidth + "|" + (bar ? round(bar.getBoundingClientRect()) : "") + "|" + rects.map(round).join(";");
+    if (key === frostKey && frost.length) return;
+    frostKey = key;
+    frost.forEach(function (el) { el.remove(); });
+    frost = [];
 
     var phone = window.innerWidth < 768;
 
