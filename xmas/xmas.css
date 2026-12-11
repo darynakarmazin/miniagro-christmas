@@ -323,6 +323,38 @@
   .xmas-badge__tag { padding: 1.35em 1.3em .55em; }
 }
 
+/* ---------- header decor variants C–F (snow caps, bar sprigs, fir swags, hanging stars) ---------- */
+
+.xmas-frost {
+  position: absolute;
+  z-index: 0; /* below the site's dropdowns */
+  pointer-events: none;
+  line-height: 0;
+}
+.xmas-frost > svg { display: block; overflow: visible; }
+.xmas-frost--top .xmas-cap { filter: drop-shadow(0 1px 1.5px rgba(60, 100, 150, .35)); }
+.xmas-frost--bar .xmas-cap { filter: drop-shadow(0 1px 1px rgba(20, 60, 20, .35)); }
+.xmas-frost .xmas-ice { filter: drop-shadow(0 1px 1px rgba(40, 80, 130, .25)); }
+.xmas-frost--swag .xmas-swag { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25)); }
+.xmas-hang { top: 0; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25)); }
+.xmas-hang svg { overflow: visible; }
+
+/* D: holly berries on the corner branches and fir sprigs on the free ends of the menu bar */
+.xmas-berries { position: absolute; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+.xmas-berries svg { width: 100%; height: 100%; display: block; }
+.xmas-frost--sprig { overflow: visible; }
+.xmas-sprig {
+  position: absolute;
+  width: var(--sprig-w);
+  top: -40%;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
+}
+.xmas-frost--right .xmas-sprig { right: -18%; transform: rotate(-8deg); }
+.xmas-frost--left .xmas-sprig { left: -18%; transform: scaleX(-1) rotate(-8deg); }
+.xmas-berries--sprig { width: 40px; height: 40px; top: 12%; }
+.xmas-frost--right .xmas-berries--sprig { left: 10%; }
+.xmas-frost--left .xmas-berries--sprig { right: 10%; }
+
 @media (prefers-reduced-motion: reduce) {
   .xmas-badge__swing { animation: none; }
   .xmas-swing { animation: none; }

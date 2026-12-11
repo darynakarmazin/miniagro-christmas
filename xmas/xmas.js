@@ -8,7 +8,9 @@
  *
  * URL switches for testing:
  *   ?xmas=off       disable decor
- *   ?branch=a|b|off fir branches: a without cones, b with cones, off none
+ *   ?branch=a..d|off header corners: a branch, b branch with cones, c snow caps with icicles,
+ *                   d lush corners with cones and berries, e fir swags with red bows,
+ *                   f golden stars and snowflakes on strings, off none
  *   ?garland=a..e|off garland style along the green menu bar
  *   ?badge=a..c     festive badge on the home-page banner (a: gift tag, b: ribbon, c: card)
  */
@@ -20,6 +22,9 @@
     overlapOpacity: 0.28,
     // overall size of branches and balls (1 = layout values below)
     size: 1.1,
+    // header decor: "a" branch | "b" branch with cones | "c" snow and icicles | "d" lush corners
+    //               | "e" fir swags with bows | "f" stars and snowflakes on strings
+    branchVariant: "a",
     // garland style along the green menu bar: "a" | "b" | "c" | "d" | "e" (see GARLANDS)
     garlandVariant: "a",
     // festive badge on the home-page banner: "a" gift tag | "b" ribbon | "c" card | "" none
@@ -32,13 +37,14 @@
   var script = document.currentScript;
   var BASE = script && script.src ? script.src.replace(/[^/]*(\?.*)?$/, "") : "xmas/";
   var params = new URLSearchParams(location.search);
+  var BRANCH_KIND = (params.get("branch") || CONFIG.branchVariant).toLowerCase();
 
   if (params.get("xmas") === "off") return;
 
   /* ---------- branch art ---------- */
 
   var BRANCH = {
-    src: params.get("branch") === "b" ? "img/fir-branch-cones.svg" : "img/fir-branch.svg",
+    src: BRANCH_KIND === "b" ? "img/fir-branch-cones.svg" : "img/fir-branch.svg",
     ratio: 337.209 / 490.894, // height / width of the SVG
     // Main stem of the branch, in image fractions (u = x / width, v = y / height).
     // Measured from the artwork; used to hang the balls exactly on the branch.
@@ -211,6 +217,34 @@
     img.style.top = b.top + "px";
     img.style.transform = "rotate(" + b.rot + "deg)";
     deco.firstChild.appendChild(img);
+
+    if (BRANCH_KIND === "d") {
+      // a second, shorter branch hanging steeper, and holly berries instead of glass balls
+      var b2 = { w: b.w * 0.72, right: b.right - 6 * S, top: b.top + 30 * S, rot: b.rot + 24 };
+      var img2 = img.cloneNode();
+      img2.style.width = b2.w + "px";
+      img2.style.right = b2.right + "px";
+      img2.style.top = b2.top + "px";
+      img2.style.transform = "rotate(" + b2.rot + "deg)";
+      deco.firstChild.insertBefore(img2, img);
+      [[0.8, 1], [0.52, 0.85], [0.26, 0.75]].forEach(function (u, k) {
+        var v = 0; // stem height at u
+        for (var j = 0; j < BRANCH.stem.length - 1; j++) {
+          var p = BRANCH.stem[j], q = BRANCH.stem[j + 1];
+          if (u[0] <= p[0] && u[0] >= q[0]) { v = p[1] + ((u[0] - p[0]) / (q[0] - p[0])) * (q[1] - p[1]); break; }
+        }
+        var c = toCorner(b, u[0], v);
+        var size = Math.round(46 * S * u[1] * (b.w / 440));
+        var el = document.createElement("span");
+        el.className = "xmas-berries";
+        el.style.width = el.style.height = size + "px";
+        el.style.right = Math.round(c.x - size / 2) + "px";
+        el.style.top = Math.round(c.y - size * 0.35) + "px";
+        el.innerHTML = berriesSVG(k);
+        deco.firstChild.appendChild(el);
+      });
+      return { deco: deco, balls: top, entries: [] };
+    }
 
     var balls = [];
     for (var i = 0; i < conf.balls.length; i++) {
@@ -888,6 +922,259 @@
     })();
   }
 
+
+  /* ---------- holly berries (variant D) ---------- */
+
+  function berriesSVG(seed) {
+    var id = "xmasb" + ++uid;
+    var turn = [-20, 15, -5][seed % 3];
+    return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
+      '<defs><radialGradient id="' + id + '" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ff7b6b"/>' +
+      '<stop offset=".5" stop-color="#d0182a"/><stop offset="1" stop-color="#7a0612"/></radialGradient></defs>' +
+      '<g transform="rotate(' + turn + ' 24 24)">' +
+      // two holly leaves
+      '<path d="M24 22 C18 14 10 13 4 15 C7 17 6 19 9 20 C8 22 10 23 12 23 C11 25 14 26 16 25 C18 26 21 25 24 22Z" fill="#1f5d2a"/>' +
+      '<path d="M24 22 C17 19 10 18 5 16" stroke="#3f8a45" stroke-width=".9" fill="none"/>' +
+      '<path d="M24 22 C30 14 38 13 44 15 C41 17 42 19 39 20 C40 22 38 23 36 23 C37 25 34 26 32 25 C30 26 27 25 24 22Z" fill="#256b30"/>' +
+      '<path d="M24 22 C31 19 38 18 43 16" stroke="#4b9850" stroke-width=".9" fill="none"/>' +
+      // berries
+      '<circle cx="19" cy="27" r="6" fill="url(#' + id + ')"/><circle cx="29" cy="27.5" r="5.6" fill="url(#' + id + ')"/>' +
+      '<circle cx="24" cy="34" r="6.2" fill="url(#' + id + ')"/>' +
+      '<g fill="#fff" opacity=".8"><ellipse cx="17" cy="25" rx="1.6" ry="1"/><ellipse cx="27.3" cy="25.6" rx="1.5" ry=".9"/>' +
+      '<ellipse cx="22" cy="31.8" rx="1.7" ry="1"/></g>' +
+      '<g fill="#3a0a0a" opacity=".55"><circle cx="19.8" cy="31.6" r=".8"/><circle cx="29.6" cy="31.6" r=".7"/><circle cx="24.6" cy="38.8" r=".8"/></g>' +
+      "</g></svg>";
+  }
+
+  /* ---------- snow caps with icicles (variant C) and sprigs on the menu bar (variant D) ---------- */
+
+  var frost = [];
+
+  // Soft wavy snow along a horizontal edge at y = base (px in the strip), icicles below it.
+  // mound: how high the drift rises above the edge; drip: how far its lower edge sags.
+  function snowCapSVG(W, H, base, mound, drip, icicles, seed) {
+    var rand = rng(seed), id = "xmasi" + ++uid;
+    var step = 16, n = Math.ceil(W / step) + 1, top = [], bot = [];
+    for (var i = 0; i <= n; i++) {
+      top.push([i * step, base - (mound ? 1 + rand() * mound : 0)]);
+      bot.push([i * step, base + 1.5 + rand() * drip]);
+    }
+    function curve(pts) {
+      var d = "";
+      for (var i = 1; i < pts.length; i++) {
+        var p = pts[i - 1], q = pts[i];
+        d += " Q" + p[0] + " " + p[1].toFixed(1) + " " + ((p[0] + q[0]) / 2) + " " + ((p[1] + q[1]) / 2).toFixed(1);
+      }
+      return d;
+    }
+    var d = "M0 " + (mound ? top[0][1].toFixed(1) : -2) + (mound ? curve(top) : " L" + n * step + " -2") +
+      " L" + n * step + " " + bot[n][1].toFixed(1) + curve(bot.slice().reverse()) + " Z";
+    var ice = "";
+    icicles.forEach(function (c) {
+      var x = c.x, w = c.w, L = c.len, y = base + 1;
+      ice += '<path d="M' + (x - w / 2) + " " + y + " L" + (x + w / 2) + " " + y +
+        " Q" + (x + w * 0.18) + " " + (y + L * 0.55) + " " + x + " " + (y + L) +
+        " Q" + (x - w * 0.22) + " " + (y + L * 0.5) + " " + (x - w / 2) + " " + y + 'Z"/>' +
+        '<path d="M' + (x - w * 0.18) + " " + (y + 1) + " L" + (x - w * 0.05) + " " + (y + L * 0.7) +
+        '" stroke="#fff" stroke-width="' + Math.max(0.6, w * 0.14) + '" stroke-linecap="round" opacity=".85" fill="none"/>';
+    });
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" aria-hidden="true" focusable="false">' +
+      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".55" stop-color="#d9ecfa" stop-opacity=".9"/>' +
+      '<stop offset="1" stop-color="#a9cdea" stop-opacity=".55"/></linearGradient>' +
+      '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/>' +
+      '<stop offset="1" stop-color="#e3eef8"/></linearGradient></defs>' +
+      '<g class="xmas-ice" fill="url(#' + id + ')" stroke="rgba(110,150,195,.45)" stroke-width=".6">' + ice + "</g>" +
+      '<path class="xmas-cap" d="' + d + '" fill="url(#' + id + 's)"/></svg>';
+  }
+
+  // Icicles at random spots (denser near the ends), shortened or dropped where they would
+  // cover text, icons or fields. x0/y0: where the strip sits on the screen.
+  function makeIcicles(W, x0, y0, rects, maxLen, seed) {
+    var rand = rng(seed), out = [];
+    for (var x = 8; x < W - 6; x += 9 + rand() * 16) {
+      var edge = Math.min(x, W - x) / W; // 0 at the ends, .5 in the middle
+      if (rand() > (edge < 0.12 ? 0.85 : 0.32)) continue;
+      var len = 6 + rand() * maxLen * (edge < 0.12 ? 1 : 0.6), w = 4 + rand() * 5;
+      var L = x0 + x - w / 2 - 3, R = x0 + x + w / 2 + 3;
+      for (var j = 0; j < rects.length; j++) {
+        var r = rects[j];
+        if (r.left < R && r.right > L && r.bottom > y0 && r.top - 3 < y0 + len) len = Math.min(len, r.top - 3 - y0);
+      }
+      if (len >= 6) out.push({ x: Math.round(x), w: w, len: len });
+    }
+    return out;
+  }
+
+
+  // E: a fir rope draped in swags along the top edge, red bows where it is pinned.
+  function swagSVG(W, H, swags, sag, phone) {
+    var rand = rng(2412), cols = ["#173f20", "#1f5328", "#2a6733", "#3a7c3c", "#4f914b"];
+    var paths = cols.map(function () { return ""; }), core = "", extras = "";
+    var seg = W / swags, step = phone ? 2.6 : 2.2, needle = phone ? 6 : 8.5;
+    for (var k = 0; k < swags; k++) {
+      var x0 = k * seg;
+      for (var x = 0; x <= seg; x += step) {
+        var t = x / seg, y = 3 + sag * 4 * t * (1 - t), ang = Math.atan2(sag * 4 * (1 - 2 * t), seg);
+        core += (x === 0 ? "M" : "L") + (x0 + x).toFixed(1) + " " + y.toFixed(1);
+        for (var n = 0; n < 4; n++) {
+          var a = ang + (n % 2 ? 1 : -1) * (0.5 + rand() * 0.9) + (rand() - 0.5) * 0.4 + (n > 1 ? Math.PI : 0);
+          var L = needle * (0.6 + rand() * 0.5), sx = x0 + x + (rand() - 0.5) * 2, sy = y + (rand() - 0.5) * 2;
+          paths[Math.floor(rand() * cols.length)] += "M" + sx.toFixed(1) + " " + sy.toFixed(1) +
+            "l" + (Math.cos(a) * L).toFixed(1) + " " + (Math.sin(a) * L).toFixed(1);
+        }
+        if (rand() < 0.012) extras += '<circle cx="' + (x0 + x).toFixed(1) + '" cy="' + (y + 2).toFixed(1) + '" r="' + (phone ? 2 : 2.6) + '" fill="#c8102e"/>';
+      }
+      // a small gold ball under the lowest point of each swag
+      var bx = x0 + seg / 2, by = 3 + sag + (phone ? 7 : 10), br = phone ? 4 : 5.5;
+      extras += '<line x1="' + bx + '" y1="' + (3 + sag) + '" x2="' + bx + '" y2="' + (by - br) + '" stroke="#b8902f" stroke-width="1"/>' +
+        '<circle cx="' + bx + '" cy="' + by + '" r="' + br + '" fill="url(#xmasgold)"/>';
+    }
+    var g = '<path d="' + core + '" stroke="#2b2416" stroke-width="2.2" fill="none"/>';
+    cols.forEach(function (c, i) { g += '<path d="' + paths[i] + '" stroke="' + c + '" stroke-width="1.1" stroke-linecap="round" fill="none"/>'; });
+    var bows = "", bw = phone ? 24 : 34;
+    for (var b = 0; b <= swags; b++) {
+      var cx = Math.min(W - bw / 2, Math.max(bw / 2, b * seg));
+      bows += '<svg x="' + (cx - bw / 2) + '" y="-3" width="' + bw + '" height="' + bw * 0.75 + '" viewBox="0 0 64 48">' +
+        BOW_SVG.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + "</svg>";
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" aria-hidden="true" focusable="false">' +
+      '<defs><radialGradient id="xmasgold" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff3c4"/>' +
+      '<stop offset=".45" stop-color="#e0a82e"/><stop offset="1" stop-color="#7d500e"/></radialGradient></defs>' +
+      '<g class="xmas-swag">' + g + extras + "</g>" + bows + "</svg>";
+  }
+
+  // F: golden stars, silver snowflakes and little balls on strings of different length,
+  // each hanging where it covers no text (strings fade over text via the mask).
+  function hangingSVGs(W, hr, limit, rects, phone) {
+    var rand = rng(1712), html = "", gap = phone ? 58 : 104, kinds = ["star", "flake", "star", "ball", "flake"];
+    for (var x = gap * 0.45, i = 0; x < W - 12; x += gap * (0.75 + rand() * 0.5), i++) {
+      var kind = kinds[i % kinds.length];
+      var sz = Math.round((phone ? 16 : 22) + rand() * (phone ? 5 : 9));
+      var want = 18 + rand() * Math.max(10, limit - sz - 24), best = null;
+      for (var L = 10; L + sz <= limit; L += 4) {
+        var Lft = hr.left + x - sz / 2 - 5, Rt = hr.left + x + sz / 2 + 5, T = hr.top + L - 4, B = hr.top + L + sz + 4;
+        var hit = rects.some(function (r) { return !r.logo && r.left < Rt && r.right > Lft && r.top < B && r.bottom > T; });
+        if (!hit && (best === null || Math.abs(L - want) < Math.abs(best - want))) best = L;
+      }
+      if (best === null) continue;
+      html += '<span class="xmas-swing xmas-hang" style="left:' + Math.round(x - sz / 2) + "px;width:" + sz + "px;height:" +
+        (best + sz) + "px;--swing-dur:" + (3.6 + rand() * 2).toFixed(1) + "s;--swing-delay:-" + (rand() * 3).toFixed(1) + 's">' +
+        ornamentSVG(kind, sz, best) + "</span>";
+    }
+    return html;
+  }
+
+  function ornamentSVG(kind, sz, L) {
+    var c = sz / 2, y = L + c, id = "xmaso" + ++uid, shape;
+    if (kind === "star") {
+      var pts = [];
+      for (var k = 0; k < 10; k++) {
+        var r = k % 2 ? c * 0.42 : c * 0.98, a = -Math.PI / 2 + (k * Math.PI) / 5;
+        pts.push((c + r * Math.cos(a)).toFixed(1) + "," + (y + r * Math.sin(a)).toFixed(1));
+      }
+      shape = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/>' +
+        '<stop offset=".5" stop-color="#e2ac2c"/><stop offset="1" stop-color="#9a6a0c"/></linearGradient></defs>' +
+        '<polygon points="' + pts.join(" ") + '" fill="url(#' + id + ')" stroke="#8a5d08" stroke-width=".6" stroke-linejoin="round"/>';
+    } else if (kind === "flake") {
+      var arms = "";
+      for (var j = 0; j < 6; j++) {
+        var an = (j * Math.PI) / 3, ca = Math.cos(an), sa = Math.sin(an), R = c * 0.95;
+        arms += "M" + c + " " + y + "l" + (ca * R).toFixed(1) + " " + (sa * R).toFixed(1);
+        [0.5, 0.75].forEach(function (f) {
+          var px = c + ca * R * f, py = y + sa * R * f, bl = R * 0.25;
+          [an + 0.8, an - 0.8].forEach(function (b) { arms += "M" + px.toFixed(1) + " " + py.toFixed(1) + "l" + (Math.cos(b) * bl).toFixed(1) + " " + (Math.sin(b) * bl).toFixed(1); });
+        });
+      }
+      shape = '<path d="' + arms + '" stroke="#ffffff" stroke-width="' + Math.max(1.2, sz * 0.07) + '" stroke-linecap="round" fill="none" ' +
+        'style="filter:drop-shadow(0 0 1.2px rgba(60,100,150,.9))"/>';
+    } else {
+      shape = '<defs><radialGradient id="' + id + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffd0d0"/>' +
+        '<stop offset=".45" stop-color="#cf2236"/><stop offset="1" stop-color="#650714"/></radialGradient></defs>' +
+        '<rect x="' + (c - 2) + '" y="' + (L - 2) + '" width="4" height="4" rx="1" fill="#c9a24a"/>' +
+        '<circle cx="' + c + '" cy="' + (y + 1) + '" r="' + (c * 0.8) + '" fill="url(#' + id + ')"/>';
+    }
+    return '<svg width="' + sz + '" height="' + (L + sz) + '" aria-hidden="true" focusable="false">' +
+      '<line x1="' + c + '" y1="0" x2="' + c + '" y2="' + (L + (kind === "flake" ? 1 : 2)) + '" stroke="#b8902f" stroke-width="1"/>' + shape + "</svg>";
+  }
+
+  function strip(hostEl, left, top, W, H, html, cls) {
+    var el = document.createElement("div");
+    el.className = "xmas-frost " + cls;
+    el.setAttribute("aria-hidden", "true");
+    el.style.left = Math.round(left) + "px";
+    el.style.top = Math.round(top) + "px";
+    el.style.width = W + "px";
+    el.style.height = H + "px";
+    el.innerHTML = html;
+    hostEl.insertBefore(el, hostEl.firstChild);
+    frost.push(el);
+    return el;
+  }
+
+  function renderFrost() {
+    frost.forEach(function (el) { el.remove(); });
+    frost = [];
+    if (!/^[cdef]$/.test(BRANCH_KIND)) return;
+    var header = document.querySelector("header");
+    var bar = greenBar();
+    var mb = document.getElementById("mb_btn");
+    var rects = contentRects(header).concat(mb && !header.contains(mb) ? contentRects(mb) : []);
+    var barHost = bar && (getComputedStyle(bar).position === "static" ? header : bar);
+
+    var phone = window.innerWidth < 768;
+
+    if (BRANCH_KIND === "e") {
+      var he = host(), her = he.getBoundingClientRect(), We = Math.round(her.width);
+      var sag = phone ? 9 : 14, He = sag + 34;
+      var el = strip(he, 0, 0, We, He, swagSVG(We, He, phone ? 4 : Math.max(3, Math.round(We / 330)), sag, phone), "xmas-frost--swag");
+      updateMask(el, rects);
+      return;
+    }
+
+    if (BRANCH_KIND === "f") {
+      var hf = host(), hfr = hf.getBoundingClientRect(), Wf = Math.round(hfr.width);
+      // hang inside the header, above the green bar (desktop) or inside the fixed top bar (phones)
+      var limit = bar && header.contains(bar) && hf === header ? bar.getBoundingClientRect().top - hfr.top - 6 : hf.offsetHeight - 4;
+      var el2 = strip(hf, 0, 0, Wf, Math.max(20, Math.round(limit)), hangingSVGs(Wf, hfr, limit, rects, phone), "xmas-frost--hang");
+      updateMask(el2, rects);
+      return;
+    }
+
+    if (BRANCH_KIND === "c") {
+      // 1) along the very top of the page
+      var h = host(), hr = h.getBoundingClientRect(), W = Math.round(hr.width);
+      var ic = makeIcicles(W, hr.left, hr.top + 8, rects, 32, 1201);
+      strip(h, 0, 0, W, 40, snowCapSVG(W, 40, 6, 0, 4, ic, 1301), "xmas-frost--top");
+      // 2) along the top edge of the green menu bar
+      if (bar) {
+        var br = bar.getBoundingClientRect(), bh = barHost.getBoundingClientRect();
+        var W2 = Math.round(br.width);
+        var ic2 = makeIcicles(W2, br.left, br.top + 2, rects, 18, 1402);
+        strip(barHost, br.left - bh.left, br.top - bh.top - 6, W2, 34, snowCapSVG(W2, 34, 6, 4, 3, ic2, 1502), "xmas-frost--bar");
+      }
+      return;
+    }
+
+    // D: fir sprigs with berries lying on the free ends of the green bar (desktop)
+    if (!bar || bar.id === "mb_btn") return;
+    var b = bar.getBoundingClientRect(), hb = barHost.getBoundingClientRect();
+    var lo = b.right, hi = b.left;
+    rects.forEach(function (r) {
+      if (r.bottom > b.top && r.top < b.bottom) { lo = Math.min(lo, r.left); hi = Math.max(hi, r.right); }
+    });
+    [["left", lo - b.left], ["right", b.right - hi]].forEach(function (side) {
+      var free = side[1] - 14;
+      if (free < 70) return;
+      var w = Math.min(190, free + 20), hgt = Math.round(w * 0.55);
+      var html = '<img class="xmas-sprig" src="' + BASE + BRANCH.src + '" alt="" decoding="async">' +
+        '<span class="xmas-berries xmas-berries--sprig">' + berriesSVG(side[0] === "left" ? 1 : 2) + "</span>";
+      var left = side[0] === "left" ? b.left - hb.left : b.right - hb.left - w;
+      var el = strip(barHost, left, b.top - hb.top + (b.height - hgt) / 2, w, hgt, html, "xmas-frost--sprig xmas-frost--" + side[0]);
+      el.style.setProperty("--sprig-w", w + "px");
+    });
+  }
+
   /* ---------- mounting ---------- */
 
   var current = null; // { layout, all, masked, entries, host }
@@ -913,7 +1200,7 @@
 
   function render() {
     var h = host();
-    if (!h || params.get("branch") === "off") return;
+    if (!h || !/^[abd]$/.test(BRANCH_KIND)) return;
     var lay = layoutFor(window.innerWidth);
     if (!current || current.layout !== lay || current.host !== h) {
       if (current) current.all.forEach(function (c) { c.remove(); });
@@ -930,19 +1217,20 @@
     if (current || !document.querySelector("header")) return;
     document.documentElement.classList.add("xmas-on");
     render();
+    renderFrost();
     renderGarland();
     startSnow();
     renderBadge();
     var t;
     window.addEventListener("resize", function () {
       clearTimeout(t);
-      t = setTimeout(function () { render(); renderGarland(); placeBadge(); }, 150);
+      t = setTimeout(function () { render(); renderFrost(); renderGarland(); placeBadge(); }, 150);
     });
     // text can still move after start: web fonts, call-tracking phone numbers, lazy images
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshMasks);
-    window.addEventListener("load", function () { refreshMasks(); renderGarland(); placeBadge(); });
-    setTimeout(function () { refreshMasks(); placeBadge(); }, 1500);
-    setTimeout(function () { refreshMasks(); placeBadge(); }, 4000);
+    window.addEventListener("load", function () { refreshMasks(); renderFrost(); renderGarland(); placeBadge(); });
+    setTimeout(function () { refreshMasks(); renderFrost(); placeBadge(); }, 1500);
+    setTimeout(function () { refreshMasks(); renderFrost(); placeBadge(); }, 4000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
