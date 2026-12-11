@@ -352,7 +352,7 @@
     var range = document.createRange();
     var n;
     while ((n = walker.nextNode())) {
-      if (!n.nodeValue.trim() || n.parentElement.closest(".xmas-corner,.xmas-garland,.xmas-badge,script,style")) continue;
+      if (!n.nodeValue.trim() || n.parentElement.closest(".xmas-corner,.xmas-garland,.xmas-badge,.xmas-frost,script,style")) continue;
       range.selectNodeContents(n);
       var rs = range.getClientRects();
       var inLogo = !!n.parentElement.closest(".hl");
@@ -362,7 +362,7 @@
     // (box() keeps a "logo" flag: balls may hang over the logo, not over anything else)
     for (var j = 0; j < els.length; j++) {
       var e = els[j];
-      if (e.closest(".xmas-corner,.xmas-garland,.xmas-badge")) continue;
+      if (e.closest(".xmas-corner,.xmas-garland,.xmas-badge,.xmas-frost")) continue;
       var tag = e.tagName;
       var boxy = tag === "IMG" || tag === "SELECT" || tag === "INPUT" || tag === "BUTTON" || tag === "TEXTAREA" || tag === "svg" || tag === "I" ||
         getComputedStyle(e).backgroundImage !== "none";
