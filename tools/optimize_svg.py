@@ -1,6 +1,8 @@
 """Minify the Openclipart fir-branch SVG: drop metadata/editor namespaces, round coordinates.
 
-Usage: python3 -I tools/optimize_svg.py source/fir-branch-openclipart-173819.svg xmas/img/fir-branch.svg [--no-cones]
+Usage: python3 -I tools/optimize_svg.py source/fir-branch-openclipart-173819.svg xmas/img/fir-branch.svg
+
+The cones layer is dropped: the decor uses the bare branch.
 """
 import re
 import sys
@@ -38,12 +40,10 @@ def main(src: str, dst: str) -> None:
         if attr not in keep:
             del root.attrib[attr]
 
-    drop_cones = "--no-cones" in sys.argv
-
     def walk(el):
         for child in list(el):
             tag = child.tag.split("}")[-1]
-            if drop_cones and child.attrib.get("id") == "cones":
+            if child.attrib.get("id") == "cones":
                 el.remove(child)
                 continue
             if not child.tag.startswith("{" + SVG_NS) or tag in ("metadata", "title", "desc"):
@@ -60,7 +60,7 @@ def main(src: str, dst: str) -> None:
     out = ET.tostring(root, encoding="unicode")
     out = re.sub(r">\s+<", "><", out)
     with open(dst, "w", encoding="utf-8") as f:
-        f.write("<!-- Fir branch with cones, Openclipart #173819, CC0 / Public Domain -->\n" + out)
+        f.write("<!-- Fir branch, Openclipart #173819, CC0 / Public Domain -->\n" + out)
 
 
 if __name__ == "__main__":

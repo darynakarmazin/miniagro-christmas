@@ -10,9 +10,9 @@
 - Шрифт напису на плашці: Marck Script (SIL OFL) з Google Fonts, вантажаться лише потрібні літери (кілька КБ).
 - Показується весь час, поки увімкнена модифікація; після свят її просто вимикають.
 
-## Варіант 1: OCMOD (рекомендовано)
+## Встановлення (OCMOD)
 
-1. Зібрати пакет: `python3 -I tools/build_ocmod.py 20261210` → `dist/miniagro-xmas.ocmod.zip`
+1. Зібрати пакет: `python3 -I tools/build_ocmod.py 20261214.2` → `dist/miniagro-xmas.ocmod.zip`
    (число — версія для скидання кешу; при кожному оновленні файлів давати нове).
 2. Адмінка OpenCart → **Розширення → Встановлення розширень** (Extensions → Installer) → завантажити zip.
 3. **Розширення → Модифікації** (Modifications) → кнопка **Оновити** (Refresh).
@@ -23,15 +23,9 @@
 `common/header.twig` (OpenCart 3) або `common/header.tpl` (OpenCart 2):
 
 ```html
-<link href="catalog/view/theme/default/xmas/xmas.css?v=20261210" rel="stylesheet">
-<script src="catalog/view/theme/default/xmas/xmas.js?v=20261210" defer></script>
+<link href="catalog/view/theme/default/xmas/xmas.css?v=20261214.2" rel="stylesheet">
+<script src="catalog/view/theme/default/xmas/xmas.js?v=20261214.2" defer></script>
 ```
-
-## Варіант 2: вручну
-
-1. Скопіювати папку `xmas/` на сервер у `catalog/view/theme/default/xmas/`.
-2. У `catalog/view/theme/default/template/common/header.twig` (або `header.tpl`) вставити два рядки вище, перед `</head>`.
-3. Скинути кеші, як у кроках 4–5.
 
 Якщо на сайті стоїть модуль оптимізації (об'єднання/мініфікація CSS і JS), додати `xmas.js` і `xmas.css` у винятки
 або перевірити, що після об'єднання декор працює.
@@ -46,7 +40,7 @@
 | `size` | `1.1` | розмір гілок і кульок |
 | `overlapOpacity` | `0.28` | прозорість гілки там, де вона над текстом |
 
-Після зміни файлів: нове число у `?v=` (OCMOD — перезібрати з новою версією) і очистити кеш Cloudflare.
+Після зміни файлів: нове число у `?v=` (перезібрати OCMOD з новою версією) і очистити кеш Cloudflare.
 
 ## Перевірка без декору
 
@@ -54,8 +48,7 @@
 
 ## Як вимкнути
 
-Модифікації → вимкнути «miniagro New Year decor» → **Оновити** (або прибрати два рядки з `header`),
-потім очистити кеш Cloudflare.
+Модифікації → вимкнути «miniagro New Year decor» → **Оновити**, потім очистити кеш Cloudflare.
 
 ## Перевірено
 

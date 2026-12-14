@@ -363,8 +363,7 @@
     if (dim) {
       var svg = bulbSVG(shade(color, dim), id, false);
       return svg.replace(/stop-color="#(fff[0-9a-f]*|ffffff|fff)"/gi, 'stop-color="' + shade(color, Math.min(1, dim + 0.15)) + '"')
-        .replace(/fill="#fff"( opacity="[^"]*")?/g, 'fill="#fff" opacity=".25"')
-        .replace("<svg ", '<svg class="xmas-bulb__off" ');
+        .replace(/fill="#fff"( opacity="[^"]*")?/g, 'fill="#fff" opacity=".25"');
     }
     return '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="10" height="15" viewBox="0 0 10 15">' +
       '<defs><radialGradient id="' + id + '" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#fffdf2"/>' +
@@ -1015,7 +1014,6 @@
 
   function init() {
     if (current || !document.querySelector("header")) return;
-    document.documentElement.classList.add("xmas-on");
     // phones: the header scrolls away - its swinging balls stop meanwhile
     pauseOffscreen(document.querySelector("header"), document.documentElement, "xmas-header-off");
     render();
