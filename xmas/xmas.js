@@ -1,19 +1,13 @@
 /*!
- * miniagro.ua — New Year decor: fir branches with glass balls in the header corners
- * a twinkling garland along the green menu bar and light snowfall over the home-page banner.
+ * miniagro.ua — New Year decor: fir branches with glass balls in the header corners,
+ * a twinkling garland along the green menu bar, light snowfall, a festive ribbon on the
+ * home-page banner and a Christmas tree under the social icons in the footer.
  * Plain JS, no dependencies (the site loads two jQuery versions; we don't rely on either).
  * Decor only: it never changes the site's layout and never takes clicks (pointer-events: none).
  * Where a branch passes over header text, icons or fields, that part is made translucent
  * (a mask built from the real positions of those elements), so everything stays readable.
  *
- * URL switches for testing:
- *   ?xmas=off       disable decor
- *   ?branch=a..d|off header corners: a branch, b branch with cones, c snow caps with icicles,
- *                   d lush corners with cones and berries, e fir swags with red bows,
- *                   f golden stars and snowflakes on strings, off none
- *   ?garland=a..e|off garland style along the green menu bar
- *   ?badge=a..c     festive badge on the home-page banner (a: gift tag, b: ribbon, c: card)
- *   ?tree=1|2|off   Christmas tree in the footer: 1 big, 2 under the icons, off none
+ * ?xmas=off in the address shows the page without the decor (for comparison).
  */
 (function () {
   "use strict";
@@ -23,31 +17,21 @@
     overlapOpacity: 0.28,
     // overall size of branches and balls (1 = layout values below)
     size: 1.1,
-    // header decor: "a" branch | "b" branch with cones | "c" snow and icicles | "d" lush corners
-    //               | "e" fir swags with bows | "f" stars and snowflakes on strings
-    branchVariant: "a",
-    // garland style along the green menu bar: "a" | "b" | "c" | "d" | "e" (see GARLANDS)
-    garlandVariant: "a",
-    // festive badge on the home-page banner: "a" gift tag | "b" ribbon | "c" card | "" none
-    badgeVariant: "a",
+    // text of the ribbon on the banner (the year is added automatically)
     badgeTitle: "З Новим роком",
     badgeText: "та Різдвом Христовим!",
-    // Christmas tree in the footer: "1" big, the footer's full height | "2" under the social icons | "" none
-    treeVariant: "1",
   };
 
   // Folder of this script, so images resolve both on the test page and in the OpenCart theme.
   var script = document.currentScript;
   var BASE = script && script.src ? script.src.replace(/[^/]*(\?.*)?$/, "") : "xmas/";
-  var params = new URLSearchParams(location.search);
-  var BRANCH_KIND = (params.get("branch") || CONFIG.branchVariant).toLowerCase();
 
-  if (params.get("xmas") === "off") return;
+  if (new URLSearchParams(location.search).get("xmas") === "off") return;
 
   /* ---------- branch art ---------- */
 
   var BRANCH = {
-    src: BRANCH_KIND === "b" ? "img/fir-branch-cones.svg" : "img/fir-branch.svg",
+    src: "img/fir-branch.svg",
     ratio: 337.209 / 490.894, // height / width of the SVG
     // Main stem of the branch, in image fractions (u = x / width, v = y / height).
     // Measured from the artwork; used to hang the balls exactly on the branch.
@@ -127,40 +111,6 @@
       },
     },
   ];
-
-  // Variant D: branches fanning out of each corner (corner space, px before CONFIG.size).
-  // Negative rot turns a branch down the side edge.
-  var LUSH = {
-    wide: {
-      branches: [
-        { w: 300, right: 10, top: -30, rot: -62 },
-        { w: 330, right: -10, top: -40, rot: -36 },
-        { w: 360, right: -14, top: -56, rot: -10 },
-        { w: 400, right: -14, top: -78, rot: 14 },
-      ],
-      cones: [
-        { size: 34, right: 52, top: 112, rot: 10 },
-        { size: 28, right: 84, top: 120, rot: -16 },
-        { size: 30, right: 170, top: 46, rot: 6 },
-      ],
-      berries: [
-        { size: 40, right: 88, top: 4 },
-        { size: 34, right: 18, top: 92 },
-        { size: 32, right: 190, top: 22 },
-      ],
-    },
-    narrow: {
-      branches: [
-        { w: 150, right: -8, top: -26, rot: -18 },
-        { w: 230, right: -10, top: -46, rot: 14 },
-      ],
-      cones: [{ size: 18, right: 60, top: 14, rot: 10 }],
-      berries: [
-        { size: 26, right: 56, top: 0 },
-        { size: 22, right: 120, top: 10 },
-      ],
-    },
-  };
 
   /* ---------- geometry ---------- */
 
@@ -255,43 +205,6 @@
     img.style.transform = "rotate(" + b.rot + "deg)";
     deco.firstChild.appendChild(img);
 
-    if (BRANCH_KIND === "d") {
-      // a dense cluster fanning out of the corner: from along the top edge to down the side,
-      // with holly berries and a couple of cones instead of glass balls
-      var fan = window.innerWidth >= 768 ? LUSH.wide : LUSH.narrow;
-      deco.classList.add("xmas-corner--tall");
-      top.classList.add("xmas-corner--tall");
-      img.remove();
-      fan.branches.forEach(function (f) {
-        var im = img.cloneNode();
-        im.style.width = f.w * S + "px";
-        im.style.right = f.right * S + "px";
-        im.style.top = f.top * S + "px";
-        im.style.transform = "rotate(" + f.rot + "deg)";
-        deco.firstChild.appendChild(im);
-      });
-      fan.cones.forEach(function (c, k) {
-        var el = document.createElement("span");
-        el.className = "xmas-cone";
-        el.style.width = c.size * S + "px";
-        el.style.right = c.right * S + "px";
-        el.style.top = c.top * S + "px";
-        el.style.transform = "rotate(" + c.rot + "deg)";
-        el.innerHTML = coneSVG(k);
-        deco.firstChild.appendChild(el);
-      });
-      fan.berries.forEach(function (c, k) {
-        var el = document.createElement("span");
-        el.className = "xmas-berries";
-        el.style.width = el.style.height = c.size * S + "px";
-        el.style.right = c.right * S + "px";
-        el.style.top = c.top * S + "px";
-        el.innerHTML = berriesSVG(k);
-        deco.firstChild.appendChild(el);
-      });
-      return { deco: deco, balls: top, entries: [] };
-    }
-
     var balls = [];
     for (var i = 0; i < conf.balls.length; i++) {
       var o = conf.balls[i];
@@ -355,7 +268,7 @@
     var range = document.createRange();
     var n;
     while ((n = walker.nextNode())) {
-      if (!n.nodeValue.trim() || n.parentElement.closest(".xmas-corner,.xmas-garland,.xmas-badge,.xmas-frost,script,style")) continue;
+      if (!n.nodeValue.trim() || n.parentElement.closest(".xmas-corner,.xmas-garland,.xmas-badge,script,style")) continue;
       range.selectNodeContents(n);
       var rs = range.getClientRects();
       var inLogo = !!n.parentElement.closest(".hl");
@@ -365,7 +278,7 @@
     // (box() keeps a "logo" flag: balls may hang over the logo, not over anything else)
     for (var j = 0; j < els.length; j++) {
       var e = els[j];
-      if (e.closest(".xmas-corner,.xmas-garland,.xmas-badge,.xmas-frost")) continue;
+      if (e.closest(".xmas-corner,.xmas-garland,.xmas-badge")) continue;
       var tag = e.tagName;
       var boxy = tag === "IMG" || tag === "SELECT" || tag === "INPUT" || tag === "BUTTON" || tag === "TEXTAREA" || tag === "svg" || tag === "I" ||
         getComputedStyle(e).backgroundImage !== "none";
@@ -418,43 +331,14 @@
   /* ---------- garland along the green menu bar ---------- */
 
   /*
-   * The wire hangs in swags along the bottom edge of the green bar; bulbs hang from it.
-   * Only the glow of each bulb is animated (opacity → runs on the GPU), the wire is one static SVG.
+   * The wire hangs in swags along the bottom edge of the green bar; warm mini bulbs hang from it.
+   * Only opacity is animated (runs on the GPU), the wire is one static SVG.
    * span = distance between wire anchor points, sag = how low the wire dips, perSpan = bulbs per swag.
    */
-  var GARLANDS = {
-    // A — dense warm mini globes under the bar (idea from the reference mock-up)
-    a: {
-      span: 76, sag: 6, perSpan: 2, wire: "#4a4236", wireW: 1.1, bulb: "mini", dim: 0.78,
-      colors: ["#ffd25e"],
-      glow: 30, dur: [1, 2.4],
-    },
-    // B — warm micro LEDs on a thin copper wire
-    b: {
-      span: 96, sag: 5, perSpan: 4, wire: "#9a6a33", wireW: 1, bulb: "led", dim: 0.78,
-      colors: ["#fff1c1"],
-      glow: 24, dur: [1, 2.6],
-    },
-    // C — festoon globe bulbs with filaments on a dark cable
-    c: {
-      span: 150, sag: 13, perSpan: 2, wire: "#1d1d1d", wireW: 2, bulb: "globe", dim: 0.78,
-      colors: ["#ffc35a"],
-      glow: 56, dur: [1.8, 3.2],
-    },
-    // D — retro coloured C7-style bulbs on a dark-green wire
-    d: {
-      span: 116, sag: 8, perSpan: 2, wire: "#1c3f1f", wireW: 1.6, bulb: "c7",
-      colors: ["#ff4b4b", "#ffb21e", "#2fd67b", "#3e9bff", "#ff5cc8", "#ff7a2e"],
-      glow: 44, dur: [1.2, 2.6],
-    },
-    // E — warm "rice" lights on a wire weaving along the top edge of the bar,
-    //     pointing up and down (idea from the reference mock-up)
-    e: {
-      anchor: "top", wave: true,
-      span: 110, sag: 4.5, perSpan: 2, wire: "#17361a", wireW: 1.3, bulb: "rice", dim: 0.78,
-      colors: ["#ffe08a"],
-      glow: 28, dur: [1, 2.2],
-    },
+  var GARLAND = {
+    span: 76, sag: 6, perSpan: 2, wire: "#4a4236", wireW: 1.1, color: "#ffd25e",
+    dim: 0.78, // brightness of the glass when a bulb dips
+    glow: 30, dur: [1, 2.4],
   };
 
   // small seeded random, so the garland looks the same on every visit
@@ -474,50 +358,36 @@
     return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
   }
 
-  // dim = brightness (0..1) of the bulb when it is "off": darker glass, no white hot-spot
-  function bulbSVG(kind, color, id, dim) {
+  // A warm mini bulb. dim = brightness (0..1) of the "off" glass: darker, no white hot-spot.
+  function bulbSVG(color, id, dim) {
     if (dim) {
-      var svg = bulbSVG(kind, shade(color, dim), id, false);
+      var svg = bulbSVG(shade(color, dim), id, false);
       return svg.replace(/stop-color="#(fff[0-9a-f]*|ffffff|fff)"/gi, 'stop-color="' + shade(color, Math.min(1, dim + 0.15)) + '"')
         .replace(/fill="#fff"( opacity="[^"]*")?/g, 'fill="#fff" opacity=".25"')
         .replace("<svg ", '<svg class="xmas-bulb__off" ');
     }
-    var s = '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" ';
-    if (kind === "c7") {
-      return s + 'width="15" height="27" viewBox="0 0 12 22">' +
-        '<defs><radialGradient id="' + id + '" cx="40%" cy="45%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/>' +
-        '<stop offset=".35" stop-color="' + color + '"/><stop offset="1" stop-color="' + color + '" stop-opacity=".85"/></radialGradient></defs>' +
-        '<rect x="3" y="0" width="6" height="6" rx="1" fill="#1c3f1f"/><rect x="3" y="1.6" width="6" height=".8" fill="#2f6231"/><rect x="3" y="3.4" width="6" height=".8" fill="#2f6231"/>' +
-        '<path d="M6 5.6C9.8 7 11 11 10.2 14.6 9.4 18.4 7.4 21.2 6 21.6 4.6 21.2 2.6 18.4 1.8 14.6 1 11 2.2 7 6 5.6Z" fill="url(#' + id + ')"/>' +
-        '<path d="M4.2 9.5C3.6 11 3.5 13 4 14.6" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".7" fill="none"/></svg>';
-    }
-    if (kind === "mini") {
-      return s + 'width="10" height="15" viewBox="0 0 10 15">' +
-        '<defs><radialGradient id="' + id + '" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#fffdf2"/>' +
-        '<stop offset=".5" stop-color="' + color + '"/><stop offset="1" stop-color="#e09a1c"/></radialGradient></defs>' +
-        '<rect x="3.4" y="0" width="3.2" height="4" rx=".8" fill="#3b352c"/>' +
-        '<circle cx="5" cy="9.6" r="4.6" fill="url(#' + id + ')"/><ellipse cx="3.6" cy="8.2" rx="1.1" ry="1.5" fill="#fff" opacity=".8"/></svg>';
-    }
-    if (kind === "rice") {
-      return s + 'width="7" height="15" viewBox="0 0 7 15">' +
-        '<defs><radialGradient id="' + id + '" cx="45%" cy="45%" r="60%"><stop offset="0" stop-color="#fffef5"/>' +
-        '<stop offset=".55" stop-color="' + color + '"/><stop offset="1" stop-color="#f2b134"/></radialGradient></defs>' +
-        '<rect x="2.3" y="0" width="2.4" height="4" rx=".7" fill="#17361a"/>' +
-        '<ellipse cx="3.5" cy="9.2" rx="2.9" ry="5.2" fill="url(#' + id + ')"/><ellipse cx="2.6" cy="7.6" rx=".7" ry="1.6" fill="#fff" opacity=".85"/></svg>';
-    }
-    if (kind === "led") {
-      return s + 'width="8" height="12" viewBox="0 0 6 9">' +
-        '<rect x="2" y="0" width="2" height="3" rx=".6" fill="#7a5226"/>' +
-        '<ellipse cx="3" cy="5.6" rx="2.4" ry="3" fill="' + color + '"/><ellipse cx="2.3" cy="4.7" rx=".8" ry="1" fill="#fff"/></svg>';
-    }
-    // globe
-    return s + 'width="19" height="28" viewBox="0 0 16 24">' +
-      '<defs><radialGradient id="' + id + '" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#fff8e1" stop-opacity=".95"/>' +
-      '<stop offset=".6" stop-color="' + color + '" stop-opacity=".8"/><stop offset="1" stop-color="#c98a2b" stop-opacity=".7"/></radialGradient></defs>' +
-      '<rect x="5" y="0" width="6" height="6.5" rx="1.2" fill="#222"/><rect x="5" y="2.2" width="6" height=".9" fill="#3a3a3a"/>' +
-      '<circle cx="8" cy="14.5" r="7.5" fill="url(#' + id + ')" stroke="#e8c98a" stroke-opacity=".5" stroke-width=".6"/>' +
-      '<path d="M6.4 8 6.4 12.6 7.2 13.6 8 12.6 8.8 13.6 9.6 12.6 9.6 8" stroke="#ff9a1f" stroke-width=".9" fill="none" stroke-linejoin="round"/>' +
-      '<ellipse cx="5.4" cy="11.6" rx="1.3" ry="2.2" fill="#fff" opacity=".55" transform="rotate(25 5.4 11.6)"/></svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="10" height="15" viewBox="0 0 10 15">' +
+      '<defs><radialGradient id="' + id + '" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#fffdf2"/>' +
+      '<stop offset=".5" stop-color="' + color + '"/><stop offset="1" stop-color="#e09a1c"/></radialGradient></defs>' +
+      '<rect x="3.4" y="0" width="3.2" height="4" rx=".8" fill="#3b352c"/>' +
+      '<circle cx="5" cy="9.6" r="4.6" fill="url(#' + id + ')"/><ellipse cx="3.6" cy="8.2" rx="1.1" ry="1.5" fill="#fff" opacity=".8"/></svg>';
+  }
+
+  // One bulb element: steady glow behind, darker glass, and the bright glass that twinkles over it.
+  function bulb(x, y, tilt, rand) {
+    var c = GARLAND, b = document.createElement("span");
+    b.className = "xmas-bulb";
+    b.style.left = x.toFixed(1) + "px";
+    b.style.top = y.toFixed(1) + "px";
+    b.dataset.tilt = tilt.toFixed(1);
+    b.style.setProperty("--tilt", b.dataset.tilt + "deg");
+    b.style.setProperty("--glow", c.color);
+    b.style.setProperty("--glow-size", c.glow + "px");
+    b.style.setProperty("--tw-dur", (c.dur[0] + rand() * (c.dur[1] - c.dur[0])).toFixed(2) + "s");
+    b.style.setProperty("--tw-delay", (-rand() * c.dur[1]).toFixed(2) + "s");
+    b.innerHTML = '<span class="xmas-bulb__glow"></span>' + bulbSVG(c.color, "xmasd" + ++uid, c.dim) +
+      bulbSVG(c.color, "xmasb" + ++uid, false).replace("<svg ", '<svg class="xmas-bulb__on" ');
+    return b;
   }
 
   var garland = null; // { el, width, host }
@@ -530,46 +400,22 @@
     return null;
   }
 
-  function buildGarland(conf, width) {
+  function buildGarland(width) {
+    var conf = GARLAND;
     var el = document.createElement("div");
-    el.className = "xmas-garland xmas-garland--" + conf.bulb;
+    el.className = "xmas-garland";
     el.setAttribute("aria-hidden", "true");
     var rand = rng(20261224);
-    // swags: every segment dips down; wave: segments alternate down / up
-    var seg = conf.wave ? conf.span / 2 : conf.span;
-    var n = Math.max(2, Math.round(width / seg));
-    seg = width / n;
+    var n = Math.max(2, Math.round(width / conf.span)), seg = width / n, depth = conf.sag * 2;
     var path = "M0 0";
     var frag = document.createDocumentFragment();
     for (var i = 0; i < n; i++) {
-      var dir = conf.wave && i % 2 ? -1 : 1;
-      var depth = conf.sag * 2 * dir;
-      var x0 = i * seg, xm = x0 + seg / 2, x1 = x0 + seg;
-      path += " Q" + xm.toFixed(1) + " " + depth + " " + x1.toFixed(1) + " 0";
-      var per = conf.wave ? Math.max(1, Math.round(conf.perSpan / 2)) : conf.perSpan;
-      for (var k = 0; k < per; k++) {
-        var t = (k + 0.5) / per + (rand() - 0.5) * 0.08;
-        var x = x0 + seg * t;
-        var y = 2 * t * (1 - t) * depth;
+      var x0 = i * seg;
+      path += " Q" + (x0 + seg / 2).toFixed(1) + " " + depth + " " + (x0 + seg).toFixed(1) + " 0";
+      for (var k = 0; k < conf.perSpan; k++) {
+        var t = (k + 0.5) / conf.perSpan + (rand() - 0.5) * 0.08;
         var tilt = (Math.atan((2 * depth * (1 - 2 * t)) / seg) * 180) / Math.PI;
-        // on a wave, bulbs on the upper arcs point up
-        var turn = dir < 0 ? 180 : 0;
-        var color = conf.colors[(i * per + k) % conf.colors.length];
-        var b = document.createElement("span");
-        b.className = "xmas-bulb";
-        b.style.left = x.toFixed(1) + "px";
-        b.style.top = (y - dir).toFixed(1) + "px";
-        b.dataset.tilt = (tilt * 0.6 + (rand() - 0.5) * (conf.wave ? 40 : 14)).toFixed(1);
-        b.dataset.turn = turn;
-        b.style.setProperty("--tilt", +b.dataset.turn + +b.dataset.tilt + "deg");
-        b.style.setProperty("--glow", color);
-        b.style.setProperty("--glow-size", conf.glow + "px");
-        b.style.setProperty("--tw-dur", (conf.dur[0] + rand() * (conf.dur[1] - conf.dur[0])).toFixed(2) + "s");
-        b.style.setProperty("--tw-delay", (-rand() * conf.dur[1]).toFixed(2) + "s");
-        b.innerHTML = '<span class="xmas-bulb__glow"></span>' +
-          bulbSVG(conf.bulb, color, "xmasd" + ++uid, conf.dim || 0.55) +
-          bulbSVG(conf.bulb, color, "xmasb" + ++uid, false).replace("<svg ", '<svg class="xmas-bulb__on" ');
-        frag.appendChild(b);
+        frag.appendChild(bulb(x0 + seg * t, 2 * t * (1 - t) * depth - 1, tilt * 0.6 + (rand() - 0.5) * 14, rand));
       }
     }
     var svg =
@@ -591,24 +437,21 @@
 
   function renderGarland() {
     var bar = greenBar();
-    if (!bar || params.get("garland") === "off") bar = null;
     if (!bar) { if (garland) { garland.el.remove(); garland = null; } return; }
-    var key = (params.get("garland") || CONFIG.garlandVariant).toLowerCase();
-    var conf = GARLANDS[key] || GARLANDS[CONFIG.garlandVariant];
     // desktop: the bar is static inside the fixed <header>; phones: #mb_btn is positioned itself
     var host = getComputedStyle(bar).position === "static" ? document.querySelector("header") : bar;
     var width = Math.round(bar.getBoundingClientRect().width);
-    if (!garland || garland.width !== width || garland.host !== host || garland.key !== key) {
+    if (!garland || garland.width !== width || garland.host !== host) {
       if (garland) garland.el.remove();
-      var el = buildGarland(conf, width);
+      var el = buildGarland(width);
       host.insertBefore(el, host.firstChild);
-      garland = { el: el, width: width, host: host, key: key };
+      garland = { el: el, width: width, host: host };
       // pause the twinkle while the bar is off-screen (phones: the bar scrolls away)
       pauseOffscreen(bar, el, "xmas-paused");
     }
     var hr = host.getBoundingClientRect(), br = bar.getBoundingClientRect();
     garland.el.style.left = Math.round(br.left - hr.left) + "px";
-    garland.el.style.top = Math.round((conf.anchor === "top" ? br.top : br.bottom) - hr.top) + "px";
+    garland.el.style.top = Math.round(br.bottom - hr.top) + "px";
     // phones and tablets: lift it over the banner that starts right under the bar there
     garland.el.classList.toggle("xmas-garland--over", bar.id === "mb_btn");
     keepMenuTextClear(garland.el);
@@ -647,14 +490,14 @@
     for (var i = 0; i < bulbs.length; i++) {
       var b = bulbs[i];
       b.style.display = "";
-      b.style.setProperty("--tilt", +b.dataset.turn + +b.dataset.tilt + "deg");
+      b.style.setProperty("--tilt", b.dataset.tilt + "deg");
       if (!hits(b)) continue;
-      b.style.setProperty("--tilt", 180 - +b.dataset.turn + +b.dataset.tilt + "deg");
+      b.style.setProperty("--tilt", 180 + +b.dataset.tilt + "deg");
       if (hits(b)) b.style.display = "none";
     }
   }
 
-  /* ---------- snowfall over the hero banner ---------- */
+  /* ---------- snowfall over the page ---------- */
 
   /*
    * One fixed <canvas> over the whole window, under the site header. Three depth layers (far / mid / near),
@@ -853,22 +696,13 @@
   }
 
 
-  /* ---------- festive badge on the banner ---------- */
+  /* ---------- festive ribbon on the banner ---------- */
 
   /*
    * One small overlay inside #home-slider (not inside the Owl slides, so the carousel never
-   * copies or moves it). Desktop: in the top-right sky, free on every slide. Tablets: compact,
-   * in the corner. Phones: in the empty strip above the banner. Clicks pass through.
+   * copies or moves it). Desktop: in the top-right sky, free on every slide. Tablets: one line on
+   * the green "МЕНЮ" bar. Phones: in the empty strip above the banner. Clicks pass through.
    */
-  var BOW_SVG =
-    '<svg class="xmas-badge__bow" viewBox="0 0 64 48" aria-hidden="true">' +
-    '<defs><linearGradient id="xbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8323f"/>' +
-    '<stop offset="1" stop-color="#9c0f1c"/></linearGradient></defs>' +
-    '<path d="M30 22 L18 46 L24 44 L27 48 L33 24Z M34 22 L46 46 L40 44 L37 48 L31 24Z" fill="#a8101d"/>' +
-    '<path d="M31 21 C22 4 4 2 6 14 C8 24 22 25 31 23Z M33 21 C42 4 60 2 58 14 C56 24 42 25 33 23Z" fill="url(#xbw)"/>' +
-    '<path d="M29 20 C22 10 12 8 11 13 M35 20 C42 10 52 8 53 13" stroke="#ff8a8f" stroke-width="1.4" fill="none" opacity=".7"/>' +
-    '<rect x="27" y="17" width="10" height="10" rx="3.5" fill="#c41626"/>' +
-    '<rect x="29" y="18.5" width="4" height="3" rx="1.5" fill="#ff9aa0" opacity=".6"/></svg>';
 
   function newYear() {
     var d = new Date();
@@ -886,25 +720,17 @@
     document.head.appendChild(l);
   }
 
-  function buildBadge(kind) {
+  // a satin ribbon with a fir sprig and a gold ball
+  function buildBadge() {
     var el = document.createElement("div");
-    el.className = "xmas-badge xmas-badge--" + kind;
+    el.className = "xmas-badge";
     el.setAttribute("aria-hidden", "true"); // decoration; the greeting is not page content
-    var year = '<span class="xmas-badge__year"><i>✦</i> ' + newYear() + ' <i>✦</i></span>';
-    var words =
+    el.innerHTML =
+      '<div class="xmas-badge__ribbon"><img class="xmas-badge__sprig" src="' + BASE + BRANCH.src + '" alt="">' +
+      '<span class="xmas-badge__ball"></span>' +
       '<span class="xmas-badge__title">' + CONFIG.badgeTitle + "</span>" +
-      '<span class="xmas-badge__text">' + CONFIG.badgeText + "</span>";
-    if (kind === "c") {
-      el.innerHTML = '<div class="xmas-badge__card">' + BOW_SVG + words + year + "</div>";
-    } else if (kind === "b") {
-      el.innerHTML =
-        '<div class="xmas-badge__ribbon"><img class="xmas-badge__sprig" src="' + BASE + BRANCH.src + '" alt="">' +
-        '<span class="xmas-badge__ball"></span>' + words + year + "</div>";
-    } else {
-      el.innerHTML =
-        '<span class="xmas-badge__string"></span>' +
-        '<div class="xmas-badge__swing"><div class="xmas-badge__tag">' + words + year + "</div></div>";
-    }
+      '<span class="xmas-badge__text">' + CONFIG.badgeText + "</span>" +
+      '<span class="xmas-badge__year"><i>✦</i> ' + newYear() + " <i>✦</i></span></div>";
     return el;
   }
 
@@ -957,10 +783,9 @@
 
   function renderBadge() {
     var slider = document.getElementById("home-slider");
-    var kind = params.get("badge") || CONFIG.badgeVariant;
-    if (!slider || !/^[abc]$/.test(kind)) return;
+    if (!slider) return;
     loadScriptFont(CONFIG.badgeTitle + CONFIG.badgeText + "0123456789");
-    badgeEl = buildBadge(kind);
+    badgeEl = buildBadge();
     // wait for Owl Carousel to build the slider: at start-up it turns every child into a slide
     var tries = 0;
     (function attach() {
@@ -970,287 +795,6 @@
       }
       placeBadge();
     })();
-  }
-
-
-  /* ---------- holly berries (variant D) ---------- */
-
-  function berriesSVG(seed) {
-    var id = "xmasb" + ++uid;
-    var turn = [-20, 15, -5][seed % 3];
-    return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
-      '<defs><radialGradient id="' + id + '" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ff7b6b"/>' +
-      '<stop offset=".5" stop-color="#d0182a"/><stop offset="1" stop-color="#7a0612"/></radialGradient></defs>' +
-      '<g transform="rotate(' + turn + ' 24 24)">' +
-      // two holly leaves
-      '<path d="M24 22 C18 14 10 13 4 15 C7 17 6 19 9 20 C8 22 10 23 12 23 C11 25 14 26 16 25 C18 26 21 25 24 22Z" fill="#1f5d2a"/>' +
-      '<path d="M24 22 C17 19 10 18 5 16" stroke="#3f8a45" stroke-width=".9" fill="none"/>' +
-      '<path d="M24 22 C30 14 38 13 44 15 C41 17 42 19 39 20 C40 22 38 23 36 23 C37 25 34 26 32 25 C30 26 27 25 24 22Z" fill="#256b30"/>' +
-      '<path d="M24 22 C31 19 38 18 43 16" stroke="#4b9850" stroke-width=".9" fill="none"/>' +
-      // berries
-      '<circle cx="19" cy="27" r="6" fill="url(#' + id + ')"/><circle cx="29" cy="27.5" r="5.6" fill="url(#' + id + ')"/>' +
-      '<circle cx="24" cy="34" r="6.2" fill="url(#' + id + ')"/>' +
-      '<g fill="#fff" opacity=".8"><ellipse cx="17" cy="25" rx="1.6" ry="1"/><ellipse cx="27.3" cy="25.6" rx="1.5" ry=".9"/>' +
-      '<ellipse cx="22" cy="31.8" rx="1.7" ry="1"/></g>' +
-      '<g fill="#3a0a0a" opacity=".55"><circle cx="19.8" cy="31.6" r=".8"/><circle cx="29.6" cy="31.6" r=".7"/><circle cx="24.6" cy="38.8" r=".8"/></g>' +
-      "</g></svg>";
-  }
-
-  // A small pine cone: overlapping scales on a brown body.
-  function coneSVG(seed) {
-    var id = "xmasc" + ++uid, scales = "";
-    for (var row = 0; row < 7; row++) {
-      var y = 8 + row * 6.2, n = row % 2 ? 3 : 4, half = 9 - Math.abs(row - 3) * 1.3;
-      for (var i = 0; i < n; i++) {
-        var x = 20 - half + ((i + (row % 2 ? 1 : 0.5)) * (half * 2)) / (n + (row % 2 ? 1 : 0));
-        scales += '<path d="M' + (x - 4).toFixed(1) + " " + y + " Q" + x.toFixed(1) + " " + (y + 9) + " " + (x + 4).toFixed(1) + " " + y + ' Z"/>';
-      }
-    }
-    return '<svg viewBox="0 0 40 56" aria-hidden="true" focusable="false"><defs><linearGradient id="' + id +
-      '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3415"/><stop offset=".45" stop-color="#9b6331"/>' +
-      '<stop offset="1" stop-color="#4a2a10"/></linearGradient></defs>' +
-      '<rect x="18.5" y="0" width="3" height="7" rx="1.2" fill="#4a3a20"/>' +
-      '<ellipse cx="20" cy="29" rx="11" ry="24" fill="url(#' + id + ')"/>' +
-      '<g fill="#b57a3f" stroke="#4a2a10" stroke-width=".7">' + scales + "</g></svg>";
-  }
-
-  /* ---------- snow caps with icicles (variant C) and sprigs on the menu bar (variant D) ---------- */
-
-  var frost = [];
-
-  // Soft wavy snow along a horizontal edge at y = base (px in the strip), icicles below it.
-  // mound: how high the drift rises above the edge; drip: how far its lower edge sags.
-  function snowCapSVG(W, H, base, mound, drip, icicles, seed) {
-    var rand = rng(seed), id = "xmasi" + ++uid;
-    var step = 16, n = Math.ceil(W / step) + 1, top = [], bot = [];
-    for (var i = 0; i <= n; i++) {
-      top.push([i * step, base - (mound ? 1 + rand() * mound : 0)]);
-      bot.push([i * step, base + 1.5 + rand() * drip]);
-    }
-    function curve(pts) {
-      var d = "";
-      for (var i = 1; i < pts.length; i++) {
-        var p = pts[i - 1], q = pts[i];
-        d += " Q" + p[0] + " " + p[1].toFixed(1) + " " + ((p[0] + q[0]) / 2) + " " + ((p[1] + q[1]) / 2).toFixed(1);
-      }
-      return d;
-    }
-    var d = "M0 " + (mound ? top[0][1].toFixed(1) : -2) + (mound ? curve(top) : " L" + n * step + " -2") +
-      " L" + n * step + " " + bot[n][1].toFixed(1) + curve(bot.slice().reverse()) + " Z";
-    var ice = "";
-    icicles.forEach(function (c) {
-      var x = c.x, w = c.w, L = c.len, y = base + 1;
-      ice += '<path d="M' + (x - w / 2) + " " + y + " L" + (x + w / 2) + " " + y +
-        " Q" + (x + w * 0.18) + " " + (y + L * 0.55) + " " + x + " " + (y + L) +
-        " Q" + (x - w * 0.22) + " " + (y + L * 0.5) + " " + (x - w / 2) + " " + y + 'Z"/>' +
-        '<path d="M' + (x - w * 0.18) + " " + (y + 1) + " L" + (x - w * 0.05) + " " + (y + L * 0.7) +
-        '" stroke="#fff" stroke-width="' + Math.max(0.6, w * 0.14) + '" stroke-linecap="round" opacity=".85" fill="none"/>';
-    });
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" aria-hidden="true" focusable="false">' +
-      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".55" stop-color="#d9ecfa" stop-opacity=".9"/>' +
-      '<stop offset="1" stop-color="#a9cdea" stop-opacity=".55"/></linearGradient>' +
-      '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/>' +
-      '<stop offset="1" stop-color="#e3eef8"/></linearGradient></defs>' +
-      '<g class="xmas-ice" fill="url(#' + id + ')" stroke="rgba(110,150,195,.45)" stroke-width=".6">' + ice + "</g>" +
-      '<path class="xmas-cap" d="' + d + '" fill="url(#' + id + 's)"/></svg>';
-  }
-
-  // Icicles at random spots (denser near the ends), shortened or dropped where they would
-  // cover text, icons or fields. x0/y0: where the strip sits on the screen.
-  function makeIcicles(W, x0, y0, rects, maxLen, seed) {
-    var rand = rng(seed), out = [];
-    for (var x = 8; x < W - 6; x += 9 + rand() * 16) {
-      var edge = Math.min(x, W - x) / W; // 0 at the ends, .5 in the middle
-      if (rand() > (edge < 0.12 ? 0.85 : 0.32)) continue;
-      var len = 6 + rand() * maxLen * (edge < 0.12 ? 1 : 0.6), w = 4 + rand() * 5;
-      var L = x0 + x - w / 2 - 3, R = x0 + x + w / 2 + 3;
-      for (var j = 0; j < rects.length; j++) {
-        var r = rects[j];
-        if (r.left < R && r.right > L && r.bottom > y0 && r.top - 3 < y0 + len) len = Math.min(len, r.top - 3 - y0);
-      }
-      if (len >= 6) out.push({ x: Math.round(x), w: w, len: len });
-    }
-    return out;
-  }
-
-
-  // E: a fir rope draped in swags along the top edge, red bows where it is pinned.
-  function swagSVG(W, H, swags, sag, phone) {
-    var rand = rng(2412), cols = ["#173f20", "#1f5328", "#2a6733", "#3a7c3c", "#4f914b"];
-    var paths = cols.map(function () { return ""; }), core = "", extras = "";
-    var seg = W / swags, step = phone ? 2.6 : 2.2, needle = phone ? 6 : 8.5;
-    for (var k = 0; k < swags; k++) {
-      var x0 = k * seg;
-      for (var x = 0; x <= seg; x += step) {
-        var t = x / seg, y = 3 + sag * 4 * t * (1 - t), ang = Math.atan2(sag * 4 * (1 - 2 * t), seg);
-        core += (x === 0 ? "M" : "L") + (x0 + x).toFixed(1) + " " + y.toFixed(1);
-        for (var n = 0; n < 4; n++) {
-          var a = ang + (n % 2 ? 1 : -1) * (0.5 + rand() * 0.9) + (rand() - 0.5) * 0.4 + (n > 1 ? Math.PI : 0);
-          var L = needle * (0.6 + rand() * 0.5), sx = x0 + x + (rand() - 0.5) * 2, sy = y + (rand() - 0.5) * 2;
-          paths[Math.floor(rand() * cols.length)] += "M" + sx.toFixed(1) + " " + sy.toFixed(1) +
-            "l" + (Math.cos(a) * L).toFixed(1) + " " + (Math.sin(a) * L).toFixed(1);
-        }
-        if (rand() < 0.012) extras += '<circle cx="' + (x0 + x).toFixed(1) + '" cy="' + (y + 2).toFixed(1) + '" r="' + (phone ? 2 : 2.6) + '" fill="#c8102e"/>';
-      }
-      // a small gold ball under the lowest point of each swag
-      var bx = x0 + seg / 2, by = 3 + sag + (phone ? 7 : 10), br = phone ? 4 : 5.5;
-      extras += '<line x1="' + bx + '" y1="' + (3 + sag) + '" x2="' + bx + '" y2="' + (by - br) + '" stroke="#b8902f" stroke-width="1"/>' +
-        '<circle cx="' + bx + '" cy="' + by + '" r="' + br + '" fill="url(#xmasgold)"/>';
-    }
-    var g = '<path d="' + core + '" stroke="#2b2416" stroke-width="2.2" fill="none"/>';
-    cols.forEach(function (c, i) { g += '<path d="' + paths[i] + '" stroke="' + c + '" stroke-width="1.1" stroke-linecap="round" fill="none"/>'; });
-    var bows = "", bw = phone ? 24 : 34;
-    for (var b = 0; b <= swags; b++) {
-      var cx = Math.min(W - bw / 2, Math.max(bw / 2, b * seg));
-      bows += '<svg x="' + (cx - bw / 2) + '" y="-3" width="' + bw + '" height="' + bw * 0.75 + '" viewBox="0 0 64 48">' +
-        BOW_SVG.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + "</svg>";
-    }
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" aria-hidden="true" focusable="false">' +
-      '<defs><radialGradient id="xmasgold" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff3c4"/>' +
-      '<stop offset=".45" stop-color="#e0a82e"/><stop offset="1" stop-color="#7d500e"/></radialGradient></defs>' +
-      '<g class="xmas-swag">' + g + extras + "</g>" + bows + "</svg>";
-  }
-
-  // F: golden stars, silver snowflakes and little balls on strings of different length,
-  // each hanging where it covers no text (strings fade over text via the mask).
-  function hangingSVGs(W, hr, limit, rects, phone) {
-    // a rebuilt ornament continues its swing where it was: the phase follows the page clock
-    var clock = (window.performance ? performance.now() : 0) / 1000;
-    var rand = rng(1712), html = "", gap = phone ? 58 : 104, kinds = ["star", "flake", "star", "ball", "flake"];
-    for (var x = gap * 0.45, i = 0; x < W - 12; x += gap * (0.75 + rand() * 0.5), i++) {
-      var kind = kinds[i % kinds.length];
-      var sz = Math.round((phone ? 16 : 22) + rand() * (phone ? 5 : 9));
-      var want = 18 + rand() * Math.max(10, limit - sz - 24), best = null;
-      for (var L = 10; L + sz <= limit; L += 4) {
-        var Lft = hr.left + x - sz / 2 - 5, Rt = hr.left + x + sz / 2 + 5, T = hr.top + L - 4, B = hr.top + L + sz + 4;
-        var hit = rects.some(function (r) { return !r.logo && r.left < Rt && r.right > Lft && r.top < B && r.bottom > T; });
-        if (!hit && (best === null || Math.abs(L - want) < Math.abs(best - want))) best = L;
-      }
-      if (best === null) continue;
-      html += '<span class="xmas-swing xmas-hang" style="left:' + Math.round(x - sz / 2) + "px;width:" + sz + "px;height:" +
-        (best + sz) + "px;--swing-dur:" + (3.6 + rand() * 2).toFixed(1) + "s;--swing-delay:-" + (rand() * 3 + clock).toFixed(2) + 's">' +
-        ornamentSVG(kind, sz, best) + "</span>";
-    }
-    return html;
-  }
-
-  function ornamentSVG(kind, sz, L) {
-    var c = sz / 2, y = L + c, id = "xmaso" + ++uid, shape;
-    if (kind === "star") {
-      var pts = [];
-      for (var k = 0; k < 10; k++) {
-        var r = k % 2 ? c * 0.42 : c * 0.98, a = -Math.PI / 2 + (k * Math.PI) / 5;
-        pts.push((c + r * Math.cos(a)).toFixed(1) + "," + (y + r * Math.sin(a)).toFixed(1));
-      }
-      shape = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/>' +
-        '<stop offset=".5" stop-color="#e2ac2c"/><stop offset="1" stop-color="#9a6a0c"/></linearGradient></defs>' +
-        '<polygon points="' + pts.join(" ") + '" fill="url(#' + id + ')" stroke="#8a5d08" stroke-width=".6" stroke-linejoin="round"/>';
-    } else if (kind === "flake") {
-      var arms = "";
-      for (var j = 0; j < 6; j++) {
-        var an = (j * Math.PI) / 3, ca = Math.cos(an), sa = Math.sin(an), R = c * 0.95;
-        arms += "M" + c + " " + y + "l" + (ca * R).toFixed(1) + " " + (sa * R).toFixed(1);
-        [0.5, 0.75].forEach(function (f) {
-          var px = c + ca * R * f, py = y + sa * R * f, bl = R * 0.25;
-          [an + 0.8, an - 0.8].forEach(function (b) { arms += "M" + px.toFixed(1) + " " + py.toFixed(1) + "l" + (Math.cos(b) * bl).toFixed(1) + " " + (Math.sin(b) * bl).toFixed(1); });
-        });
-      }
-      shape = '<path d="' + arms + '" stroke="#ffffff" stroke-width="' + Math.max(1.2, sz * 0.07) + '" stroke-linecap="round" fill="none" ' +
-        'style="filter:drop-shadow(0 0 1.2px rgba(60,100,150,.9))"/>';
-    } else {
-      shape = '<defs><radialGradient id="' + id + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffd0d0"/>' +
-        '<stop offset=".45" stop-color="#cf2236"/><stop offset="1" stop-color="#650714"/></radialGradient></defs>' +
-        '<rect x="' + (c - 2) + '" y="' + (L - 2) + '" width="4" height="4" rx="1" fill="#c9a24a"/>' +
-        '<circle cx="' + c + '" cy="' + (y + 1) + '" r="' + (c * 0.8) + '" fill="url(#' + id + ')"/>';
-    }
-    return '<svg width="' + sz + '" height="' + (L + sz) + '" aria-hidden="true" focusable="false">' +
-      '<line x1="' + c + '" y1="0" x2="' + c + '" y2="' + (L + (kind === "flake" ? 1 : 2)) + '" stroke="#b8902f" stroke-width="1"/>' + shape + "</svg>";
-  }
-
-  function strip(hostEl, left, top, W, H, html, cls) {
-    var el = document.createElement("div");
-    el.className = "xmas-frost " + cls;
-    el.setAttribute("aria-hidden", "true");
-    el.style.left = Math.round(left) + "px";
-    el.style.top = Math.round(top) + "px";
-    el.style.width = W + "px";
-    el.style.height = H + "px";
-    el.innerHTML = html;
-    hostEl.insertBefore(el, hostEl.firstChild);
-    frost.push(el);
-    return el;
-  }
-
-  var frostKey = "";
-
-  function renderFrost() {
-    if (!/^[cdef]$/.test(BRANCH_KIND)) return;
-    var header = document.querySelector("header");
-    var bar = greenBar();
-    var mb = document.getElementById("mb_btn");
-    var rects = contentRects(header).concat(mb && !header.contains(mb) ? contentRects(mb) : []);
-    var barHost = bar && (getComputedStyle(bar).position === "static" ? header : bar);
-    // re-measured several times while the page settles: rebuild only if something moved,
-    // otherwise the swinging ornaments would restart (a visible jerk)
-    var round = function (r) { return [r.left, r.top, r.right, r.bottom].map(Math.round).join(","); };
-    var key = window.innerWidth + "|" + (bar ? round(bar.getBoundingClientRect()) : "") + "|" + rects.map(round).join(";");
-    if (key === frostKey && frost.length) return;
-    frostKey = key;
-    frost.forEach(function (el) { el.remove(); });
-    frost = [];
-
-    var phone = window.innerWidth < 768;
-
-    if (BRANCH_KIND === "e") {
-      var he = host(), her = he.getBoundingClientRect(), We = Math.round(her.width);
-      var sag = phone ? 9 : 14, He = sag + 34;
-      var el = strip(he, 0, 0, We, He, swagSVG(We, He, phone ? 4 : Math.max(3, Math.round(We / 330)), sag, phone), "xmas-frost--swag");
-      updateMask(el, rects);
-      return;
-    }
-
-    if (BRANCH_KIND === "f") {
-      var hf = host(), hfr = hf.getBoundingClientRect(), Wf = Math.round(hfr.width);
-      // hang inside the header, above the green bar (desktop) or inside the fixed top bar (phones)
-      var limit = bar && header.contains(bar) && hf === header ? bar.getBoundingClientRect().top - hfr.top - 6 : hf.offsetHeight - 4;
-      var el2 = strip(hf, 0, 0, Wf, Math.max(20, Math.round(limit)), hangingSVGs(Wf, hfr, limit, rects, phone), "xmas-frost--hang");
-      updateMask(el2, rects);
-      return;
-    }
-
-    if (BRANCH_KIND === "c") {
-      // 1) along the very top of the page
-      var h = host(), hr = h.getBoundingClientRect(), W = Math.round(hr.width);
-      var ic = makeIcicles(W, hr.left, hr.top + 8, rects, 32, 1201);
-      strip(h, 0, 0, W, 40, snowCapSVG(W, 40, 6, 0, 4, ic, 1301), "xmas-frost--top");
-      // 2) along the top edge of the green menu bar
-      if (bar) {
-        var br = bar.getBoundingClientRect(), bh = barHost.getBoundingClientRect();
-        var W2 = Math.round(br.width);
-        var ic2 = makeIcicles(W2, br.left, br.top + 2, rects, 18, 1402);
-        strip(barHost, br.left - bh.left, br.top - bh.top - 6, W2, 34, snowCapSVG(W2, 34, 6, 4, 3, ic2, 1502), "xmas-frost--bar");
-      }
-      return;
-    }
-
-    // D: fir sprigs with berries lying on the free ends of the green bar (desktop)
-    if (!bar || bar.id === "mb_btn") return;
-    var b = bar.getBoundingClientRect(), hb = barHost.getBoundingClientRect();
-    var lo = b.right, hi = b.left;
-    rects.forEach(function (r) {
-      if (r.bottom > b.top && r.top < b.bottom) { lo = Math.min(lo, r.left); hi = Math.max(hi, r.right); }
-    });
-    [["left", lo - b.left], ["right", b.right - hi]].forEach(function (side) {
-      var free = side[1] - 14;
-      if (free < 70) return;
-      var w = Math.min(190, free + 20), hgt = Math.round(w * 0.55);
-      var html = '<img class="xmas-sprig" src="' + BASE + BRANCH.src + '" alt="" decoding="async">' +
-        '<span class="xmas-berries xmas-berries--sprig">' + berriesSVG(side[0] === "left" ? 1 : 2) + "</span>";
-      var left = side[0] === "left" ? b.left - hb.left : b.right - hb.left - w;
-      var el = strip(barHost, left, b.top - hb.top + (b.height - hgt) / 2, w, hgt, html, "xmas-frost--sprig xmas-frost--" + side[0]);
-      el.style.setProperty("--sprig-w", w + "px");
-    });
   }
 
   /* ---------- mounting ---------- */
@@ -1278,7 +822,7 @@
 
   function render() {
     var h = host();
-    if (!h || !/^[abd]$/.test(BRANCH_KIND)) return;
+    if (!h) return;
     var lay = layoutFor(window.innerWidth);
     if (!current || current.layout !== lay || current.host !== h) {
       if (current) current.all.forEach(function (c) { c.remove(); });
@@ -1294,12 +838,8 @@
   /* ---------- Christmas tree in the footer, under the social icons ---------- */
 
   // The tree is built from the same fir branches, glass balls and garland bulbs as the header,
-  // in its own space of TREE.w x TREE.h units; CSS scales it (--s) for each screen width.
-  var TREE_KIND = (params.get("tree") || CONFIG.treeVariant || "off").toLowerCase();
-  // 1: wider lower branches for the big full-height tree; 2: a slimmer tree under the icons
-  var TREE = TREE_KIND === "2"
-    ? { w: 260, h: 350, cx: 130, len0: 32, grow: 10.6, spread: 80 }
-    : { w: 330, h: 350, cx: 165, len0: 34, grow: 13.8, spread: 107 };
+  // in its own space of TREE.w x TREE.h px; CSS scales it (--s) and places it for each screen width.
+  var TREE = { w: 260, h: 350, cx: 130, len0: 32, grow: 10.6, spread: 80 };
 
   // Branch base point in tree space -> where image point (u, v) ends up (side: -1 left, 1 right).
   function treePoint(t, u, v) {
@@ -1327,28 +867,16 @@
     return wrap;
   }
 
-  // a sagging string of warm mini bulbs from point a to point b, like garland A
+  // a sagging string of warm mini bulbs from point a to point b, like the garland
   function treeLights(a, b, sag, count, rand, wires) {
-    var conf = GARLANDS.a, frag = document.createDocumentFragment();
+    var frag = document.createDocumentFragment();
     var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + sag * 2;
     wires.push("M" + a.x.toFixed(1) + " " + a.y.toFixed(1) + " Q" + mx.toFixed(1) + " " + my.toFixed(1) + " " + b.x.toFixed(1) + " " + b.y.toFixed(1));
     for (var i = 0; i < count; i++) {
       var s = (i + 0.5) / count, q = 1 - s;
       var x = q * q * a.x + 2 * q * s * mx + s * s * b.x;
       var y = q * q * a.y + 2 * q * s * my + s * s * b.y;
-      var el = document.createElement("span");
-      el.className = "xmas-bulb";
-      el.style.left = x.toFixed(1) + "px";
-      el.style.top = (y - 1).toFixed(1) + "px";
-      el.style.setProperty("--tilt", ((rand() - 0.5) * 24).toFixed(1) + "deg");
-      el.style.setProperty("--glow", conf.colors[0]);
-      el.style.setProperty("--glow-size", conf.glow + "px");
-      el.style.setProperty("--tw-dur", (conf.dur[0] + rand() * (conf.dur[1] - conf.dur[0])).toFixed(2) + "s");
-      el.style.setProperty("--tw-delay", (-rand() * conf.dur[1]).toFixed(2) + "s");
-      el.innerHTML = '<span class="xmas-bulb__glow"></span>' +
-        bulbSVG(conf.bulb, conf.colors[0], "xmasd" + ++uid, conf.dim) +
-        bulbSVG(conf.bulb, conf.colors[0], "xmasb" + ++uid, false).replace("<svg ", '<svg class="xmas-bulb__on" ');
-      frag.appendChild(el);
+      frag.appendChild(bulb(x, y - 1, (rand() - 0.5) * 24, rand));
     }
     return frag;
   }
@@ -1396,7 +924,7 @@
     box.className = "xmas-tree";
     box.setAttribute("aria-hidden", "true");
     var inner = document.createElement("div");
-    inner.className = "xmas-tree__in xmas-garland--mini";
+    inner.className = "xmas-tree__in";
     inner.style.width = TREE.w + "px";
     inner.style.height = TREE.h + "px";
     box.appendChild(inner);
@@ -1470,12 +998,11 @@
     return box;
   }
 
-  // Placement and size are plain CSS (xmas.css): bottom right of the footer, per screen width.
+  // Placement and size are plain CSS (xmas.css): under the social icons, per screen width.
   function renderTree() {
     var footer = document.querySelector("footer");
-    if (!footer || (TREE_KIND !== "1" && TREE_KIND !== "2")) return;
+    if (!footer) return;
     var tree = buildTree();
-    tree.className += " xmas-tree--" + TREE_KIND;
     // On this site the <body> itself scrolls, so the tree lives inside the footer and moves with it:
     // an empty zero-height block (no layout change) is the positioned box it stands in.
     var anchor = document.createElement("div");
@@ -1492,7 +1019,6 @@
     // phones: the header scrolls away - its swinging balls stop meanwhile
     pauseOffscreen(document.querySelector("header"), document.documentElement, "xmas-header-off");
     render();
-    renderFrost();
     renderGarland();
     startSnow();
     renderBadge();
@@ -1500,13 +1026,13 @@
     var t;
     window.addEventListener("resize", function () {
       clearTimeout(t);
-      t = setTimeout(function () { render(); renderFrost(); renderGarland(); placeBadge(); }, 150);
+      t = setTimeout(function () { render(); renderGarland(); placeBadge(); }, 150);
     });
     // text can still move after start: web fonts, call-tracking phone numbers, lazy images
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshMasks);
-    window.addEventListener("load", function () { refreshMasks(); renderFrost(); renderGarland(); placeBadge(); });
-    setTimeout(function () { refreshMasks(); renderFrost(); placeBadge(); }, 1500);
-    setTimeout(function () { refreshMasks(); renderFrost(); placeBadge(); }, 4000);
+    window.addEventListener("load", function () { refreshMasks(); renderGarland(); placeBadge(); });
+    setTimeout(function () { refreshMasks(); placeBadge(); }, 1500);
+    setTimeout(function () { refreshMasks(); placeBadge(); }, 4000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
