@@ -14,7 +14,7 @@
 
   var CONFIG = {
     // opacity of the decor where it overlaps header content (0..1)
-    overlapOpacity: 0.28,
+    overlapOpacity: 0.12,
     // overall size of branches and balls (1 = layout values below)
     size: 1.1,
     // text of the ribbon on the banner (the year is added automatically)
@@ -297,7 +297,7 @@
     var cr = corner.getBoundingClientRect();
     var s = cr.width / corner.offsetWidth || 1; // in case the corner is scaled
     var W = corner.offsetWidth, H = corner.offsetHeight;
-    var pad = 4;
+    var pad = 8;
     var holes = "", spots = "";
     for (var i = 0; i < rects.length; i++) {
       var r = rects[i];

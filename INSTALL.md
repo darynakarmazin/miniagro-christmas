@@ -12,7 +12,7 @@
 
 ## Встановлення (OCMOD)
 
-1. Зібрати пакет: `python3 -I tools/build_ocmod.py 20261214.3` → `dist/miniagro-xmas.ocmod.zip`
+1. Зібрати пакет: `python3 -I tools/build_ocmod.py 20261214.4` → `dist/miniagro-xmas.ocmod.zip`
    (число — версія для скидання кешу; при кожному оновленні файлів давати нове).
 2. Адмінка OpenCart → **Розширення → Встановлення розширень** (Extensions → Installer) → завантажити zip.
 3. **Розширення → Модифікації** (Modifications) → кнопка **Оновити** (Refresh).
@@ -23,8 +23,8 @@
 `common/header.twig` (OpenCart 3) або `common/header.tpl` (OpenCart 2):
 
 ```html
-<link href="catalog/view/theme/default/xmas/xmas.css?v=20261214.3" rel="stylesheet">
-<script src="catalog/view/theme/default/xmas/xmas.js?v=20261214.3" defer></script>
+<link href="catalog/view/theme/default/xmas/xmas.css?v=20261214.4" rel="stylesheet">
+<script src="catalog/view/theme/default/xmas/xmas.js?v=20261214.4" defer></script>
 ```
 
 Якщо на сайті стоїть модуль оптимізації (об'єднання/мініфікація CSS і JS), додати `xmas.js` і `xmas.css` у винятки
@@ -38,7 +38,7 @@
 |---|---|---|
 | `badgeTitle`, `badgeText` | «З Новим роком», «та Різдвом Христовим!» | текст стрічки на банері; рік підставляється сам |
 | `size` | `1.1` | розмір гілок і кульок |
-| `overlapOpacity` | `0.28` | прозорість гілки там, де вона над текстом |
+| `overlapOpacity` | `0.12` | прозорість гілки там, де вона над текстом |
 
 Після зміни файлів: нове число у `?v=` (перезібрати OCMOD з новою версією) і очистити кеш Cloudflare.
 
