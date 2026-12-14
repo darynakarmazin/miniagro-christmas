@@ -97,12 +97,12 @@
     {
       min: 0,
       right: {
-        branch: { w: 230, right: -10, top: -46, rot: 14 },
+        branch: { w: 230, right: -95, top: -46, rot: 14 },
         // under the address, above the second phone number
         balls: [{ x: 15, cy: 74, r: 7, color: "red", dur: 4.6 }],
       },
       left: {
-        branch: { w: 230, right: -10, top: -46, rot: 14 },
+        branch: { w: 230, right: -95, top: -46, rot: 14 },
         // between the city select and the phone row
         balls: [
           { x: 10, cy: 66, r: 7, color: "red", dur: 4.6, delay: -0.9 },
