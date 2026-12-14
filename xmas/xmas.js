@@ -264,6 +264,7 @@
 
   function contentRects(header) {
     var rects = [];
+    rects.arrows = []; // only for the masks: the balls keep to the text itself
     var walker = document.createTreeWalker(header, NodeFilter.SHOW_TEXT, null);
     var range = document.createRange();
     var n;
@@ -273,6 +274,12 @@
       var rs = range.getClientRects();
       var inLogo = !!n.parentElement.closest(".hl");
       for (var i = 0; i < rs.length; i++) if (rs[i].width && rs[i].height) rects.push(box(rs[i], inLogo));
+      // a drop-down arrow drawn with ::after/::before (e.g. next to "Укр") sits in the element's padding
+      var p = n.parentElement;
+      if (getComputedStyle(p, "::after").content !== "none" || getComputedStyle(p, "::before").content !== "none") {
+        var pr = p.getBoundingClientRect();
+        if (pr.width < 600 && pr.height < 200) rects.arrows.push(box(pr, inLogo));
+      }
     }
     var els = header.querySelectorAll("img,select,input,button,textarea,svg,i,a,.bi");
     // (box() keeps a "logo" flag: balls may hang over the logo, not over anything else)
@@ -816,7 +823,8 @@
     if (!current) return;
     var rects = contentRects(document.querySelector("header"));
     avoidContent(current.entries, rects);
-    for (var i = 0; i < current.masked.length; i++) updateMask(current.masked[i], rects);
+    var masks = rects.concat(rects.arrows);
+    for (var i = 0; i < current.masked.length; i++) updateMask(current.masked[i], masks);
   }
 
   function render() {
