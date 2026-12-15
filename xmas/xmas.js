@@ -765,6 +765,10 @@
       new ResizeObserver(function () { placeBadge(); }).observe(document.querySelector("header") || document.body);
     }
     if (badgeEl.parentNode !== parent) parent.appendChild(badgeEl);
+    // phones: the site's "20 років роботи…" slogan sits in that strip - the ribbon takes its place
+    // (only made invisible, so the banner doesn't move)
+    var slogan = document.querySelector(".slogan");
+    if (slogan) slogan.style.visibility = mode === "gap" ? "hidden" : "";
     ["hero", "bar", "gap", "inside"].forEach(function (m) {
       badgeEl.classList.toggle("xmas-badge--at-" + m, m === mode);
     });
