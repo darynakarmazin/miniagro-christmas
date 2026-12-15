@@ -15,6 +15,9 @@
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
+  /* the branch runs past the screen edge: cut it there, so the page never gets wider
+     (where the header is not fixed, e.g. category pages); downwards it stays visible */
+  overflow-x: clip;
 }
 /* balls are drawn above the logo (its block has z-index: 2 in the theme) */
 .xmas-corner--balls { z-index: 3; }
