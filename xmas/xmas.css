@@ -18,6 +18,8 @@
 }
 /* balls are drawn above the logo (its block has z-index: 2 in the theme) */
 .xmas-corner--balls { z-index: 3; }
+/* the site's header drop-downs (language, phone numbers) open above the balls */
+header .lang-items, header .htps-r { z-index: 4; }
 .xmas-corner--right { right: 0; }
 .xmas-corner--left  { left: 0; }
 .xmas-corner__in { position: absolute; inset: 0; }
