@@ -12,7 +12,7 @@
 
 ## Встановлення (OCMOD)
 
-1. Зібрати пакет: `python3 -I tools/build_ocmod.py 20261215.1` → `dist/miniagro-xmas.ocmod.zip`
+1. Зібрати пакет: `python3 -I tools/build_ocmod.py 20261215.2` → `dist/miniagro-xmas.ocmod.zip`
    (число — версія для скидання кешу; при кожному оновленні файлів давати нове).
 2. Адмінка OpenCart → **Розширення → Встановлення розширень** (Extensions → Installer) → завантажити zip.
 3. **Розширення → Модифікації** (Modifications) → кнопка **Оновити** (Refresh).
@@ -23,8 +23,8 @@
 `common/header.twig` (OpenCart 3) або `common/header.tpl` (OpenCart 2):
 
 ```html
-<link href="catalog/view/theme/default/xmas/xmas.css?v=20261215.1" rel="stylesheet">
-<script src="catalog/view/theme/default/xmas/xmas.js?v=20261215.1" defer></script>
+<link href="catalog/view/theme/default/xmas/xmas.css?v=20261215.2" rel="stylesheet">
+<script src="catalog/view/theme/default/xmas/xmas.js?v=20261215.2" defer></script>
 ```
 
 Якщо на сайті стоїть модуль оптимізації (об'єднання/мініфікація CSS і JS), додати `xmas.js` і `xmas.css` у винятки

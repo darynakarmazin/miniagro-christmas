@@ -20,7 +20,14 @@
     // text of the ribbon on the banner (the year is added automatically)
     badgeTitle: "З Новим роком",
     badgeText: "та Різдвом Христовим!",
+    // the same on the Russian version of the site (<html lang="ru">)
+    badgeTitleRu: "С Новым годом",
+    badgeTextRu: "и Рождеством Христовым!",
   };
+  if (/^ru/i.test(document.documentElement.lang)) {
+    CONFIG.badgeTitle = CONFIG.badgeTitleRu;
+    CONFIG.badgeText = CONFIG.badgeTextRu;
+  }
 
   // Folder of this script, so images resolve both on the test page and in the OpenCart theme.
   var script = document.currentScript;
